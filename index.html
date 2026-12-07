@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part 1: Warm-Up (Quizizz/Kahoot Arena) - Học Sinh Lào Cai Giỏi Tiếng Anh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --led-bg-color: #160a2c;
+      --led-bg-composite: radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.20) 0%, transparent 48%);
+      --led-card-bg: rgba(30, 16, 58, 0.90);
+      --led-inner-bg: rgba(18, 9, 38, 0.92);
+      --led-card-border: rgba(250, 204, 21, 0.42);
+      --led-text-main: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--led-bg-color) !important;
+      background-image: var(--led-bg-composite) !important;
+      background-size: cover !important;
+      background-attachment: fixed !important;
+      color: var(--led-text-main) !important;
+      transition: background-color 0.25s ease;
+    }
+
+    .heading-font { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .brocade-border {
+      height: 5px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #e11d48 0px, #e11d48 14px,
+        #f59e0b 14px, #f59e0b 28px,
+        #10b981 28px, #10b981 42px,
+        #3b82f6 42px, #3b82f6 56px
+      );
+    }
+
+    .glass-card {
+      background: var(--led-card-bg) !important;
+      backdrop-filter: blur(14px);
+      border: 1.5px solid var(--led-card-border) !important;
+      color: var(--led-text-main) !important;
+    }
+
+    .led-surface-box {
+      background: var(--led-inner-bg) !important;
+      border-color: var(--led-card-border) !important;
+    }
+
+    /* Kahoot / Quizizz 4-Color Tile Buttons */
+    .quiz-tile {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .quiz-tile:hover:not(:disabled) {
+      transform: translateY(-4px) scale(1.015);
+      filter: brightness(1.08);
+    }
+    .quiz-tile:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .tile-0 { background: linear-gradient(135deg, #e11d48, #be123c); border-bottom: 5px solid #881337; }
+    .tile-1 { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-bottom: 5px solid #1e3a8a; }
+    .tile-2 { background: linear-gradient(135deg, #d97706, #b45309); border-bottom: 5px solid #78350f; }
+    .tile-3 { background: linear-gradient(135deg, #059669, #047857); border-bottom: 5px solid #064e3b; }
+
+    /* Live Race Bar Animation */
+    .race-track-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes rankPop {
+      0% { transform: scale(1.025); box-shadow: 0 0 28px rgba(250, 204, 21, 0.85); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+    .rank-pop { animation: rankPop 0.65s ease-out; }
+
+    @keyframes feedbackPop {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .feedback-pop { animation: feedbackPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    body.stage-16x9 #sync-badge,
+    body.stage-16x9 #btn-db-config,
+    body.stage-16x9 #led-quick-bar {
+      display: none !important;
+    }
+    body.stage-16x9 #arena-screen {
+      max-width: 1880px !important;
+      width: 100% !important;
+      padding: 0.75rem 1.5rem !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="brocade-border"></div>
+
+  <header class="led-surface-box backdrop-blur-md border-b px-4 py-3 sticky top-0 z-40 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fuchsia-500 via-amber-400 to-cyan-500 p-0.5 shadow-lg shrink-0">
+          <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+            <i data-lucide="zap" class="w-6 h-6 text-amber-400"></i>
+          </div>
+        </div>
+        <div>
+          <span class="heading-font font-black text-lg sm:text-xl md:text-2xl lg:text-3xl text-white tracking-wide uppercase drop-shadow">
+            PART 1: WARM-UP <span class="text-amber-400">• KHỞI ĐỘNG</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="sync-badge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="sync-text" class="text-slate-200">Đang kết nối Firebase...</span>
+        </div>
+
+        <button onclick="toggleBgmMusic()" id="btn-bgm-toggle" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-fuchsia-300 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="music" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Nhạc Game: Bật</span>
+        </button>
+
+        <button onclick="toggleSound()" id="btn-sound-toggle" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-400 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Âm thanh: Bật</span>
+        </button>
+
+        <button onclick="openLedThemeModal()" id="btn-led-theme" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-amber-500 hover:from-pink-500 hover:to-amber-400 text-white text-xs font-black items-center gap-1.5 shadow-lg transition">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+          <span>Giao Diện LED</span>
+        </button>
+
+        <div id="user-role-badge" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-950/90 border border-indigo-600/60 text-xs font-bold text-indigo-100">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="current-role-label">Chưa đăng nhập</span>
+          <button onclick="logout()" class="ml-1 text-rose-400 hover:text-rose-300 underline text-[11px]">Thoát</button>
+        </div>
+
+        <button id="btn-db-config" onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cấu hình DB</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <section id="login-screen" class="flex-1 flex items-center justify-center p-4 md:p-6">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 glass-card rounded-3xl overflow-hidden shadow-2xl">
+      <div class="lg:col-span-5 bg-gradient-to-br from-purple-950 via-indigo-950 to-slate-900 p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-[11px] font-bold uppercase tracking-wider">
+            <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i> Quizizz / Kahoot Style Arena
+          </div>
+          <h1 class="heading-font text-2xl md:text-3xl font-extrabold text-white leading-tight">
+            Đấu Trường Tốc Độ <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300">20 Câu Hỏi</span>
+          </h1>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Thiết kế chuẩn phong cách <strong>Quizizz / Kahoot</strong> với 4 thẻ đáp án màu sắc, phản hồi Đúng/Sai tức thì và đường đua trực tiếp trên màn LED:
+            <br>• Mỗi câu đúng: <strong>+1,5 điểm cố định</strong> (không cộng điểm thưởng trả lời sớm).
+            <br>• Khi 2 đội có <strong>cùng số câu đúng (bằng điểm)</strong>: xếp hạng ưu tiên đội có <strong>thời gian hoàn thành nhanh hơn</strong>!
+          </p>
+
+          <div class="pt-2 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">Truy cập nhanh (Demo / Kiểm thử):</p>
+            <button onclick="quickDemoLogin('ADMIN')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>🎙️ Ban Tổ Chức / MC (Điều khiển &amp; Nạp 20 câu)</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="quickDemoLogin('PROJECTOR')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>📺 Màn Hình Chiếu LED (Đường đua Quizizz Live)</span>
+              <i data-lucide="monitor" class="w-4 h-4"></i>
+            </button>
+            <button onclick="quickDemoLogin('TEAM_1')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs text-left flex items-center justify-between shadow-lg transition">
+              <span>🎮 Máy Thi Đội 01 (Giao diện 4 ô màu Kahoot)</span>
+              <i data-lucide="play" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-5 text-[11px] text-slate-400 border-t border-white/10 mt-6 flex items-center justify-between">
+          <span>Sở GD&amp;ĐT Tỉnh Lào Cai</span>
+          <span class="text-emerald-400 font-semibold">● 20 Câu × 1,5đ = 30đ</span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 p-7 md:p-8 flex flex-col justify-center space-y-5 bg-slate-950/60">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">Warm-Up Game Arena</span>
+          <h2 class="heading-font text-xl md:text-2xl font-extrabold text-white mt-0.5">Đăng Nhập Phòng Thi Phần 1</h2>
+          <p class="text-xs text-slate-400 mt-1">Chọn vai trò máy tính: MC/BTC, Màn hình LED hoặc Máy thi của từng Đội (01 → 10).</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Chọn Tài Khoản / Máy Thi:</label>
+            <select id="login-role-select" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+              <optgroup label="BAN TỔ CHỨC &amp; MÀN HÌNH SÂN KHẤU">
+                <option value="ADMIN">Ban Tổ Chức / MC Điều Hành</option>
+                <option value="PROJECTOR">Màn Hình Chiếu LED Hội Trường (Live Race)</option>
+              </optgroup>
+              <optgroup label="10 MÁY THI CỦA CÁC ĐỘI (THI ĐỒNG THỜI)">
+                <option value="TEAM_1">Máy Thi - Đội 01 (Team 01)</option>
+                <option value="TEAM_2">Máy Thi - Đội 02 (Team 02)</option>
+                <option value="TEAM_3">Máy Thi - Đội 03 (Team 03)</option>
+                <option value="TEAM_4">Máy Thi - Đội 04 (Team 04)</option>
+                <option value="TEAM_5">Máy Thi - Đội 05 (Team 05)</option>
+                <option value="TEAM_6">Máy Thi - Đội 06 (Team 06)</option>
+                <option value="TEAM_7">Máy Thi - Đội 07 (Team 07)</option>
+                <option value="TEAM_8">Máy Thi - Đội 08 (Team 08)</option>
+                <option value="TEAM_9">Máy Thi - Đội 09 (Team 09)</option>
+                <option value="TEAM_10">Máy Thi - Đội 10 (Team 10)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">2. Mật Khẩu Phân Quyền (PIN):</label>
+            <input type="password" id="login-password-input" placeholder="Nhập mã PIN..." onkeydown="if(event.key==='Enter') handleLogin()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-400">
+            <div class="mt-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 space-y-1">
+              <p>• MC / Admin: <code class="text-amber-300 font-bold">btc2026</code> &nbsp;|&nbsp; Màn hình LED: <code class="text-sky-300 font-bold">led2026</code></p>
+              <p>• Đội 01 → 10: <code class="text-emerald-300 font-bold">doi01</code>, <code class="text-emerald-300 font-bold">doi02</code>, ..., <code class="text-emerald-300 font-bold">doi10</code></p>
+            </div>
+          </div>
+
+          <button onclick="handleLogin()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-black text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i> VÀO ĐẤU TRƯỜNG PHẦN 1
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARENA SCREEN -->
+  <main id="arena-screen" class="hidden max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+    <div id="led-quick-bar" class="hidden glass-card rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2 font-bold text-amber-300">
+        <i data-lucide="monitor" class="w-4 h-4"></i>
+        <span>Trình chiếu Sân Khấu LED:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleStage16x9Mode()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black transition">
+          🖥️ Chế độ Sân Khấu 16:9
+        </button>
+        <button onclick="openLedThemeModal()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
+          🎨 Đổi màu nền LED
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN CONTROL PANEL -->
+    <div id="admin-control-panel" class="hidden glass-card border-2 border-amber-500/60 rounded-2xl p-4 shadow-xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs uppercase flex items-center gap-1">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Cấp Học:
+          </span>
+          <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-700 gap-1">
+            <button onclick="adminSwitchLevel('TH')" id="btn-lvl-TH" class="px-3 py-1 rounded-lg text-xs font-black transition">Tiểu Học</button>
+            <button onclick="adminSwitchLevel('THCS')" id="btn-lvl-THCS" class="px-3 py-1 rounded-lg text-xs font-black transition">THCS</button>
+            <button onclick="adminSwitchLevel('THPT')" id="btn-lvl-THPT" class="px-3 py-1 rounded-lg text-xs font-black transition">THPT</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openQuestionBankModal()" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-black flex items-center gap-1.5 shadow-md">
+            <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> <span id="btn-manage-bank-label">Quản Lý 20 Câu Cấp THPT</span>
+          </button>
+          <button onclick="openTeamsOrderModal()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i> DS 10 Đội Thi
+          </button>
+          <button onclick="exportPart1JSON()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất Đề JSON
+          </button>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Nạp Đề (.json / .lcsecure)
+            <input type="file" accept=".json,.lcsecure" onchange="importPart1File(event)" class="hidden">
+          </label>
+          <button onclick="adminResetCurrentLevel()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Lượt Thi
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/85 p-3.5 rounded-xl border border-slate-800">
+        <div class="space-y-0.5">
+          <span class="text-[11px] font-bold uppercase text-amber-400">Điều Hành Đấu Trường Quizizz (10 Đội • 20 Câu • 10 Phút):</span>
+          <p class="text-xs text-slate-300">Mỗi đội tự làm lần lượt 20 câu theo tốc độ riêng; mỗi câu đúng <strong>+1,5đ</strong> (tối đa 30đ).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="adminTriggerCountdownAndStart()" id="btn-start-match" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-black shadow-lg flex items-center gap-1.5 transition">
+            <i data-lucide="play" class="w-4 h-4"></i> ĐẾM NGƯỢC 3-2-1 &amp; BẮT ĐẦU (10 PHÚT)
+          </button>
+          <button onclick="adminEndMatchNow()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg flex items-center gap-1.5 transition">
+            <i data-lucide="flag" class="w-4 h-4"></i> KẾT THÚC &amp; VINH DANH TOP 3
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP ARENA BANNER -->
+    <div class="glass-card border-2 rounded-2xl p-4 md:p-5 shadow-xl flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="stage-level-tag" class="px-3 py-1 rounded-lg bg-fuchsia-600 text-white font-black text-xs uppercase tracking-wider">
+            CẤP THPT
+          </span>
+          <span id="stage-status-badge" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider">
+            READY • CHỜ HIỆU LỆNH XUẤT PHÁT
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-950 border border-indigo-500/50 text-indigo-200 text-xs font-bold">
+            20 Câu • 1,5đ/câu • Tối đa 30đ
+          </span>
+        </div>
+        <h2 id="arena-main-heading" class="heading-font text-xl md:text-2xl font-black text-white pt-0.5">
+          ĐƯỜNG ĐUA TRỰC TIẾP • BẢNG XẾP HẠNG 10 ĐỘI THI
+        </h2>
+      </div>
+
+      <div id="timer-box-container" class="flex items-center gap-4 bg-slate-950 px-5 py-3 rounded-2xl border-2 border-slate-700 shadow-inner">
+        <div class="text-right">
+          <span class="block text-[11px] font-black uppercase tracking-wider text-amber-400">THỜI GIAN CÒN LẠI</span>
+          <span id="timer-sub-label" class="block text-[10px] text-slate-400">Tổng thời gian: 10:00</span>
+        </div>
+        <span id="countdown-display" class="mono text-4xl md:text-5xl font-black text-amber-400">10:00</span>
+      </div>
+    </div>
+
+    <!-- 3-2-1 DRAMATIC START OVERLAY -->
+    <div id="countdown-321-overlay" class="hidden fixed inset-0 bg-slate-950/92 backdrop-blur-md z-50 flex flex-col items-center justify-center">
+      <span class="text-fuchsia-300 font-black tracking-widest uppercase text-base mb-3">GET READY FOR WARM-UP!</span>
+      <div id="countdown-321-number" class="mono text-8xl md:text-9xl font-black text-white drop-shadow-[0_0_40px_rgba(232,121,249,0.95)] animate-bounce">3</div>
+    </div>
+
+    <!-- MAIN CONTENT GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- LEFT: TEAM QUIZIZZ/KAHOOT PLAYER WORKSPACE -->
+      <div id="team-quiz-column" class="hidden lg:col-span-7 space-y-4">
+        <!-- Waiting Lobby -->
+        <div id="team-waiting-box" class="glass-card rounded-3xl p-8 text-center space-y-4">
+          <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-fuchsia-500 to-amber-500 p-0.5 mx-auto shadow-xl">
+            <div class="w-full h-full bg-slate-950 rounded-[22px] flex items-center justify-center">
+              <i data-lucide="gamepad-2" class="w-10 h-10 text-amber-400 animate-bounce"></i>
+            </div>
+          </div>
+          <h3 id="team-welcome-name" class="heading-font text-2xl font-black text-white">Đội 01</h3>
+          <p class="text-sm text-slate-300 max-w-md mx-auto">
+            Cả 02 thí sinh cùng theo dõi màn hình và chọn đáp án thật chính xác! Mỗi câu đúng được <strong>+1,5 điểm</strong>. Nếu bằng điểm nhau, đội hoàn thành <strong>nhanh hơn</strong> sẽ xếp trên!
+          </p>
+        </div>
+
+        <!-- Active Quizizz Player Card -->
+        <div id="team-active-quiz-box" class="hidden space-y-4 relative">
+          <!-- Top HUD: Progress, Score, Streak -->
+          <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="team-quiz-badge" class="px-3 py-1 rounded-lg bg-fuchsia-600 text-white font-black text-xs">ĐỘI 01</span>
+              <span id="team-streak-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
+                🔥 Chuỗi đúng: 2
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-slate-300">Điểm hiện tại: <strong id="team-live-score-hud" class="mono text-base text-emerald-400">0.0 đ</strong></span>
+              <button onclick="teamSubmitFinalQuiz()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 border border-slate-600 text-white font-black text-xs transition">
+                Nộp Sớm
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Dots 1..20 -->
+          <div class="glass-card rounded-2xl p-3">
+            <div id="team-question-nav" class="grid grid-cols-10 gap-1.5"></div>
+          </div>
+
+          <!-- Question & 4 Kahoot Color Tiles -->
+          <div class="glass-card rounded-3xl p-5 md:p-6 space-y-5 shadow-2xl relative overflow-hidden">
+            <!-- Instant Quizizz-style Feedback Banner -->
+            <div id="instant-feedback-overlay" class="hidden absolute inset-0 z-20 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+              <div id="feedback-card" class="feedback-pop rounded-3xl p-7 max-w-sm w-full shadow-2xl border-2 space-y-2">
+                <div id="feedback-icon" class="text-5xl">🎉</div>
+                <h4 id="feedback-title" class="heading-font text-2xl font-black uppercase">CHÍNH XÁC!</h4>
+                <p id="feedback-points" class="mono text-xl font-black">+1.5 ĐIỂM</p>
+                <p id="feedback-sub" class="text-xs opacity-90">Đang chuyển sang câu tiếp theo...</p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <span id="q-current-number" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider">
+                CÂU 01 / 20
+              </span>
+              <span class="text-xs font-bold text-fuchsia-300">Chọn 1 đáp án đúng (+1,5đ)</span>
+            </div>
+
+            <div id="q-current-text" class="text-lg md:text-xl font-extrabold text-white leading-relaxed whitespace-pre-line min-h-[72px] flex items-center"></div>
+
+            <!-- 2x2 Kahoot/Quizizz Colorful Tiles -->
+            <div id="q-options-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+              <button onclick="teamNavigateQuestion(-1)" id="btn-prev-q" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 font-bold text-slate-300 flex items-center gap-1">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> Câu trước
+              </button>
+              <span class="text-slate-400">Bấm chọn ô màu để khóa đáp án ngay</span>
+              <button onclick="teamNavigateQuestion(1)" id="btn-next-q" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 font-bold text-slate-300 flex items-center gap-1">
+                Bỏ qua <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Finished Result Summary -->
+        <div id="team-finished-box" class="hidden glass-card border-2 border-emerald-400/70 rounded-3xl p-8 text-center space-y-5 shadow-2xl">
+          <div class="w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400 mx-auto flex items-center justify-center">
+            <i data-lucide="trophy" class="w-10 h-10 text-amber-400"></i>
+          </div>
+          <h3 class="heading-font text-2xl md:text-3xl font-black text-white">HOÀN THÀNH 20 CÂU KHỞI ĐỘNG!</h3>
+          <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Số câu đúng</span>
+              <span id="fin-correct-count" class="mono text-2xl font-black text-sky-400">0/20</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Tổng điểm</span>
+              <span id="fin-total-score" class="mono text-2xl font-black text-emerald-400">0.0 đ</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
+              <span class="block text-[11px] text-slate-400">Thời gian</span>
+              <span id="fin-time-taken" class="mono text-2xl font-black text-amber-400">00:00.0</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300">Theo dõi thứ hạng trực tiếp của đội trên bảng xếp hạng bên cạnh!</p>
+        </div>
+      </div>
+
+      <!-- LIVE QUIZIZZ-STYLE RACE LEADERBOARD -->
+      <div id="leaderboard-column" class="lg:col-span-12 glass-card rounded-3xl p-5 md:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="trophy" class="w-6 h-6 text-amber-400"></i>
+            <h3 class="heading-font font-black text-base md:text-xl text-white uppercase tracking-wide">
+              BẢNG XẾP HẠNG TRỰC TIẾP • ĐIỂM SỐ &amp; THỜI GIAN HOÀN THÀNH
+            </h3>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-bold">
+            Xếp hạng: Điểm cao hơn (1,5đ/câu) → Cùng điểm xét Thời gian nhanh hơn
+          </span>
+        </div>
+
+        <div id="leaderboard-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PODIUM CELEBRATION MODAL WHEN MATCH FINISHES -->
+  <div id="podium-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="glass-card border-2 border-amber-400 rounded-3xl max-w-3xl w-full p-6 md:p-8 shadow-2xl text-center space-y-6">
+      <div class="space-y-1">
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-xs font-black uppercase">KẾT QUẢ CHÍNH THỨC PHẦN 1</span>
+        <h3 class="heading-font text-2xl md:text-3xl font-black text-white">🏆 VINH DANH TOP 3 XUẤT SẮC NHẤT 🏆</h3>
+      </div>
+
+      <div id="podium-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end pt-2"></div>
+
+      <button onclick="document.getElementById('podium-modal').classList.add('hidden')" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
+        Xem Toàn Bộ Bảng Xếp Hạng
+      </button>
+    </div>
+  </div>
+
+  <!-- QUESTION BANK MODAL (20 QUESTIONS) -->
+  <div id="question-bank-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full p-6 shadow-2xl space-y-4 my-6">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="modal-bank-heading" class="font-extrabold text-base text-white flex items-center gap-2">
+          <i data-lucide="file-edit" class="w-5 h-5 text-amber-400"></i> Quản Lý Bộ 20 Câu Hỏi Trắc Nghiệm - Cấp THPT
+        </h3>
+        <button onclick="closeQuestionBankModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div id="modal-q-tabs" class="grid grid-cols-10 gap-1.5 bg-slate-950 p-3 rounded-xl border border-slate-800"></div>
+
+      <div class="bg-slate-950/75 p-4 rounded-2xl border border-slate-800 space-y-3">
+        <div>
+          <label id="edit-q-label" class="block text-xs font-bold text-amber-300 mb-1">Nội dung Câu 01:</label>
+          <textarea id="edit-q-text" rows="3" oninput="syncCurrentEditingQToBuffer()" class="w-full rounded-xl bg-slate-900 border border-slate-700 p-3 text-sm text-white"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-rose-400 mb-1">Ô Đỏ (Đáp án A):</label>
+            <input type="text" id="edit-q-opt-0" oninput="syncCurrentEditingQToBuffer()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-400 mb-1">Ô Xanh Dương (Đáp án B):</label>
+            <input type="text" id="edit-q-opt-1" oninput="syncCurrentEditingQToBuffer()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-400 mb-1">Ô Vàng (Đáp án C):</label>
+            <input type="text" id="edit-q-opt-2" oninput="syncCurrentEditingQToBuffer()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-400 mb-1">Ô Xanh Lá (Đáp án D):</label>
+            <input type="text" id="edit-q-opt-3" oninput="syncCurrentEditingQToBuffer()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">
+          </div>
+        </div>
+
+        <div class="pt-1">
+          <label class="block text-xs font-bold text-emerald-400 mb-1">Đáp án đúng (1,5 điểm):</label>
+          <select id="edit-q-correct" onchange="syncCurrentEditingQToBuffer()" class="rounded-xl bg-slate-900 border border-emerald-500/60 px-4 py-2 text-xs font-black text-emerald-300">
+            <option value="0">Đáp án A (Ô Đỏ)</option>
+            <option value="1">Đáp án B (Ô Xanh Dương)</option>
+            <option value="2">Đáp án C (Ô Vàng)</option>
+            <option value="3">Đáp án D (Ô Xanh Lá)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button onclick="resetDefault20QuestionsForCurrentLevel()" class="text-xs text-rose-400 hover:underline font-semibold">Khôi phục bộ 20 câu mẫu của cấp học này</button>
+        <div class="flex gap-2">
+          <button onclick="closeQuestionBankModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+          <button onclick="saveQuestionBankChanges()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">LƯU &amp; ĐỒNG BỘ 20 CÂU HỎI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAMS ORDER MODAL -->
+  <div id="teams-order-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="teams-modal-title" class="font-extrabold text-base text-white flex items-center gap-2">
+          <i data-lucide="users" class="w-5 h-5 text-amber-400"></i> Danh Sách 10 Đội Thi
+        </h3>
+        <button onclick="closeTeamsOrderModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="teams-order-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+        <button onclick="closeTeamsOrderModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+        <button onclick="saveTeamsOrder()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">Lưu Danh Sách Đội</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE MODAL -->
+  <div id="firebase-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-amber-400"></i> Kết Nối Firebase Realtime Database (Phần 1)
+        </h3>
+        <button onclick="closeFirebaseModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1">Firebase Database URL:</label>
+        <input type="text" id="input-firebase-url" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-300">
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="resetDefaultFirebaseUrl()" class="text-xs text-amber-400 hover:underline">Khôi phục URL mặc định</button>
+        <div class="flex gap-2">
+          <button onclick="closeFirebaseModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+          <button onclick="saveFirebaseConfig()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">Lưu &amp; Kết Nối</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LED THEME MODAL -->
+  <div id="led-theme-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+          <i data-lucide="palette" class="w-5 h-5 text-amber-400"></i> Tùy Chỉnh Giao Diện Màn Chiếu LED
+        </h3>
+        <button onclick="closeLedThemeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="applyLedPreset('QUIZIZZ_PURPLE')" class="p-3 rounded-xl bg-purple-900 hover:bg-purple-800 border border-fuchsia-400 text-left">
+          <span class="block text-xs font-black text-white">🟣 Tím Đấu Trường Quizizz</span>
+          <span class="text-[10px] text-fuchsia-200">Sôi động, chuẩn Game Show</span>
+        </button>
+        <button onclick="applyLedPreset('ROYAL_BLUE')" class="p-3 rounded-xl bg-blue-900 hover:bg-blue-800 border border-sky-400 text-left">
+          <span class="block text-xs font-black text-white">🌌 Xanh Hoàng Gia</span>
+          <span class="text-[10px] text-sky-200">Tương phản cao cho LED</span>
+        </button>
+        <button onclick="applyLedPreset('LAOCAI_FESTIVAL')" class="p-3 rounded-xl bg-rose-900 hover:bg-rose-800 border border-amber-400 text-left">
+          <span class="block text-xs font-black text-white">🏔️ Đỏ Thổ Cẩm Lào Cai</span>
+          <span class="text-[10px] text-amber-200">Trang trọng, rực rỡ</span>
+        </button>
+        <button onclick="applyLedPreset('EMERALD_FANSIPAN')" class="p-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-400 text-left">
+          <span class="block text-xs font-black text-white">🌲 Xanh Fansipan</span>
+          <span class="text-[10px] text-emerald-200">Dịu mắt, hiện đại</span>
+        </button>
+      </div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeLedThemeModal()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_FIREBASE_URL = 'https://hsgenglish-a2c68-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const DB_ROOT_PATH = 'warmup_laocai_2026_quizizz';
+    const POINTS_PER_QUESTION = 1.5; // Fixed 1.5 points per correct answer, NO early-answer bonus
+    const MATCH_DURATION_SEC = 600;  // 10 minutes = 600 seconds
+
+    const LEVEL_NAMES = { TH: 'Tiểu Học', THCS: 'THCS', THPT: 'THPT' };
+
+    const ROLE_PINS = {
+      ADMIN: 'btc2026', PROJECTOR: 'led2026',
+      TEAM_1: 'doi01', TEAM_2: 'doi02', TEAM_3: 'doi03', TEAM_4: 'doi04', TEAM_5: 'doi05',
+      TEAM_6: 'doi06', TEAM_7: 'doi07', TEAM_8: 'doi08', TEAM_9: 'doi09', TEAM_10: 'doi10'
+    };
+
+    function createDefault20Questions(level) {
+      const banks = {
+        TH: [
+          { q: "Look! The students _______ English songs in the schoolyard right now.", opts: ["sing", "are singing", "sang", "will sing"], c: 1 },
+          { q: "Sa Pa is famous _______ its cool weather and Fansipan Mountain.", opts: ["in", "on", "for", "at"], c: 2 },
+          { q: "How _______ books are there on your desk? – There are five.", opts: ["much", "many", "often", "old"], c: 1 },
+          { q: "My sister wants to be _______ English teacher in Lao Cai.", opts: ["a", "an", "the", "x"], c: 1 },
+          { q: "_______ do you go to the school library? – Twice a week.", opts: ["How often", "How long", "How far", "How much"], c: 0 },
+          { q: "Yesterday, our class _______ a trip to Bac Ha Sunday Market.", opts: ["have", "has", "had", "having"], c: 2 },
+          { q: "Choose the odd one out:", opts: ["Badminton", "Football", "Volleyball", "Library"], c: 3 },
+          { q: "What is the weather like in Sa Pa in winter? – It's very _______.", opts: ["sunny", "cold", "hot", "warm"], c: 1 },
+          { q: "We should _______ our hands before meals to stay healthy.", opts: ["wash", "washes", "washing", "to wash"], c: 0 },
+          { q: "Lan is _______ than her younger brother.", opts: ["tall", "taller", "tallest", "more tall"], c: 1 },
+          { q: "Where is your school? – It's _______ Nguyen Hue Street.", opts: ["in", "on", "at", "from"], c: 1 },
+          { q: "Can you speak English? – Yes, I _______.", opts: ["do", "am", "can", "will"], c: 2 },
+          { q: "We celebrate Vietnamese Teachers' Day on _______ twentieth of November.", opts: ["a", "an", "the", "one"], c: 2 },
+          { q: "My father is a doctor. He works in a big _______.", opts: ["hospital", "factory", "post office", "supermarket"], c: 0 },
+          { q: "Don't _______ too much candy, or you will have a toothache.", opts: ["eat", "ate", "eating", "to eat"], c: 0 },
+          { q: "Which word has a different underlined sound? (c[a]t, h[a]t, m[a]p, c[a]ke)", opts: ["cat", "hat", "map", "cake"], c: 3 },
+          { q: "Tomorrow is Sunday. We _______ visit our grandparents.", opts: ["went", "are going to", "go", "goes"], c: 1 },
+          { q: "Would you like some orange juice? – _______.", opts: ["Yes, please", "Yes, I am", "No, I don't", "You're welcome"], c: 0 },
+          { q: "There _______ a lot of colorful flowers in our school garden.", opts: ["is", "are", "was", "am"], c: 1 },
+          { q: "Students must wear a _______ when riding a motorbike with their parents.", opts: ["scarf", "helmet", "glove", "boot"], c: 1 }
+        ],
+        THCS: [
+          { q: "If we _______ more trees around our school, the air will be fresher.", opts: ["plant", "planted", "will plant", "planting"], c: 0 },
+          { q: "Lao Cai Province _______ significant progress in community tourism over the past decade.", opts: ["makes", "made", "has made", "was making"], c: 2 },
+          { q: "She suggested _______ plastic bottles to make flower pots for the classroom.", opts: ["recycle", "recycling", "to recycle", "recycled"], c: 1 },
+          { q: "The traditional brocade costumes _______ are woven by Hmong artisans look magnificent.", opts: ["who", "whom", "which", "whose"], c: 2 },
+          { q: "Despite _______ very tired after the long hike, the students enjoyed the view of Muong Hoa Valley.", opts: ["be", "being", "they are", "was"], c: 1 },
+          { q: "We should _______ the lights and fans before leaving the classroom to save energy.", opts: ["turn on", "turn off", "look after", "take up"], c: 1 },
+          { q: "My friend asked me _______ I could join the English Speaking Club this Friday.", opts: ["if", "that", "what", "who"], c: 0 },
+          { q: "Fansipan is by far _______ mountain peak in Indochina.", opts: ["high", "higher", "the highest", "most high"], c: 2 },
+          { q: "Choose the word whose stress pattern is different from the others:", opts: ["festival", "heritage", "tradition", "beautiful"], c: 2 },
+          { q: "Neither Minh nor his classmates _______ late for the morning assembly.", opts: ["was", "were", "is", "has been"], c: 1 },
+          { q: "Teenagers need to learn how to manage their time _______ to avoid exam stress.", opts: ["effect", "effective", "effectively", "effectiveness"], c: 2 },
+          { q: "A new bridge _______ across the Red River in Lao Cai next year.", opts: ["will build", "will be built", "builds", "is building"], c: 1 },
+          { q: "You haven't visited Y Ty Cloud Hunting Festival before, _______?", opts: ["have you", "haven't you", "did you", "do you"], c: 0 },
+          { q: "The cleaner our environment is, _______ our quality of life becomes.", opts: ["better", "the better", "the best", "best"], c: 1 },
+          { q: "Students are encouraged to take _______ in volunteer activities for highland children.", opts: ["place", "care", "part", "notice"], c: 2 },
+          { q: "I wish I _______ speak English as fluently as a native speaker.", opts: ["can", "could", "will", "am able"], c: 1 },
+          { q: "Many foreign tourists are interested _______ learning about ethnic minority cultures.", opts: ["on", "at", "in", "with"], c: 2 },
+          { q: "Choose the closest meaning to 'preserve': We must preserve our folk songs.", opts: ["destroy", "protect", "forget", "ignore"], c: 1 },
+          { q: "By the time we arrived at the station, the train to Lao Cai _______.", opts: ["left", "has left", "had left", "was leaving"], c: 2 },
+          { q: "_______ heavy rain, the outdoor cultural exchange took place successfully.", opts: ["Although", "Because", "In spite of", "Because of"], c: 2 }
+        ],
+        THPT: [
+          { q: "Hardly _______ the presentation begun when the audience burst into enthusiastic applause.", opts: ["had", "has", "did", "was"], c: 0 },
+          { q: "Sustainable tourism aims to minimize environmental impact while _______ local cultural heritage.", opts: ["safeguarding", "safeguard", "safeguarded", "to safeguard"], c: 0 },
+          { q: "Had the local authorities not invested in digital infrastructure, remote schools _______ online competitions.", opts: ["couldn't join", "couldn't have joined", "won't join", "hadn't joined"], c: 1 },
+          { q: "Critical thinking and digital literacy are _______ skills for high school students in the 21st century.", opts: ["indispensable", "redundant", "negligible", "obsolete"], c: 0 },
+          { q: "Not only _______ fluent in English, but she also actively promotes Lao Cai's culture online.", opts: ["she is", "is she", "she was", "does she"], c: 1 },
+          { q: "The committee recommended that every contestant _______ at the venue thirty minutes prior to the round.", opts: ["arrives", "arrived", "arrive", "will arrive"], c: 2 },
+          { q: "AI tools can assist students in brainstorming ideas; _______, over-reliance may hinder independent thinking.", opts: ["moreover", "therefore", "nevertheless", "consequently"], c: 2 },
+          { q: "_______ from a distance, the terraced fields of Sa Pa resemble a giant golden staircase.", opts: ["Seeing", "Seen", "Having seen", "To see"], c: 1 },
+          { q: "Young ambassadors play a pivotal role in _______ the cultural gap between locals and international visitors.", opts: ["bridging", "widening", "breaking", "dividing"], c: 0 },
+          { q: "It is high time young people _______ concrete action to eliminate single-use plastics.", opts: ["take", "took", "will take", "have taken"], c: 1 },
+          { q: "Choose the word OPPOSITE in meaning to 'authentic': Tourists appreciate authentic cultural experiences.", opts: ["genuine", "imitation", "traditional", "original"], c: 1 },
+          { q: "The seminar on green entrepreneurship, _______ was hosted by Lao Cai Youth Union, attracted 300 students.", opts: ["that", "which", "where", "whom"], c: 1 },
+          { q: "No matter _______ challenging the competition becomes, teamwork remains our greatest strength.", opts: ["what", "how", "which", "whether"], c: 1 },
+          { q: "By the end of this academic year, our English club _______ over twenty bilingual podcasts.", opts: ["will produce", "will have produced", "has produced", "is producing"], c: 1 },
+          { q: "Students should verify online sources carefully so as not to fall _______ to misinformation.", opts: ["prey", "victim", "trap", "target"], c: 0 },
+          { q: "_______ the rapid pace of globalization, preserving indigenous languages requires concerted effort.", opts: ["Given", "Provided", "Unless", "Whereas"], c: 0 },
+          { q: "Her eloquent speech on youth empowerment struck a _______ with the entire judging panel.", opts: ["note", "chord", "tone", "beat"], c: 1 },
+          { q: "Were we _______ renewable energy more widely, carbon emissions would drop substantially.", opts: ["adopt", "adopted", "to adopt", "adopting"], c: 2 },
+          { q: "Choose the word whose primary stress differs from the rest:", opts: ["curriculum", "phenomenon", "biodiversity", "sustainability"], c: 0 },
+          { q: "Effective communication involves not merely speaking clearly, _______ listening empathetically.", opts: ["and also", "but also", "as well", "nor"], c: 1 }
+        ]
+      };
+      return (banks[level] || banks.THPT).map((item, idx) => ({
+        id: idx + 1,
+        question: item.q,
+        options: item.opts,
+        correctIndex: item.c
+      }));
+    }
+
+    function createTeamsForLevel(level) {
+      const teams = {};
+      const prefix = level === 'TH' ? 'Tiểu học' : (level === 'THCS' ? 'THCS' : 'THPT');
+      const localities = ['TP Lào Cai', 'Sa Pa', 'Bắc Hà', 'Bảo Thắng', 'Bát Xát', 'Văn Bàn', 'Mường Khương', 'Si Ma Cai', 'Bảo Yên', 'Chuyên / DTNT'];
+      for (let i = 1; i <= 10; i++) {
+        teams[`TEAM_${i}`] = {
+          name: `Đội ${String(i).padStart(2, '0')} - ${prefix} ${localities[i - 1]}`,
+          answers: {},
+          correctCount: 0,
+          score: 0,
+          answeredCount: 0,
+          streak: 0,
+          finished: false,
+          elapsedMs: 0
+        };
+      }
+      return teams;
+    }
+
+    function createInitialWarmupState() {
+      return {
+        currentLevel: 'THPT',
+        boards: {
+          TH: { status: 'IDLE', startTime: 0, endTime: 0, questions: createDefault20Questions('TH'), teams: createTeamsForLevel('TH') },
+          THCS: { status: 'IDLE', startTime: 0, endTime: 0, questions: createDefault20Questions('THCS'), teams: createTeamsForLevel('THCS') },
+          THPT: { status: 'IDLE', startTime: 0, endTime: 0, questions: createDefault20Questions('THPT'), teams: createTeamsForLevel('THPT') }
+        }
+      };
+    }
+
+    let matchState = createInitialWarmupState();
+    let currentUserRole = null;
+    let fbDb = null;
+    let serverTimeOffset = 0;
+    let soundEnabled = true;
+    let bgmEnabled = true;
+    let bgmInterval = null;
+    let bgmStep = 0;
+    let audioCtx = null;
+    let currentTeamQuestionIdx = 0;
+    let isFeedbackLock = false;
+    let previousRankOrder = [];
+    let editingQuestionsBuffer = [];
+    let currentEditingQIdx = 0;
+    let podiumShownForFinish = false;
+
+    function getCurrentBoard(stateObj = matchState) {
+      const lvl = stateObj.currentLevel || 'THPT';
+      if (!stateObj.boards) stateObj.boards = createInitialWarmupState().boards;
+      if (!stateObj.boards[lvl]) stateObj.boards[lvl] = createInitialWarmupState().boards[lvl];
+      if (!Array.isArray(stateObj.boards[lvl].questions)) {
+        stateObj.boards[lvl].questions = Object.values(stateObj.boards[lvl].questions || {});
+      }
+      return stateObj.boards[lvl];
+    }
+
+    function getServerNow() { return Date.now() + serverTimeOffset; }
+
+    function formatDurationMs(ms) {
+      if (!ms || ms <= 0) return '00:00.0';
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = Math.floor(totalSec % 60);
+      const tenths = Math.floor((ms % 1000) / 100);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+
+    // ==================== UPBEAT KAHOOT/QUIZIZZ SYNTH AUDIO ====================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    document.addEventListener('click', () => { getAudioCtx(); });
+
+    function playTone(freq, type = 'sine', duration = 0.2, delay = 0, vol = 0.2) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playCorrectChime() {
+      playTone(587.33, 'triangle', 0.12, 0, 0.28);
+      playTone(880.00, 'triangle', 0.24, 0.09, 0.30);
+    }
+
+    function playWrongBuzz() {
+      playTone(220.00, 'sawtooth', 0.18, 0, 0.22);
+      playTone(174.61, 'sawtooth', 0.26, 0.12, 0.22);
+    }
+
+    function playVictoryFanfare() {
+      playTone(523.25, 'triangle', 0.16, 0, 0.30);
+      playTone(659.25, 'triangle', 0.16, 0.12, 0.30);
+      playTone(783.99, 'triangle', 0.16, 0.24, 0.30);
+      playTone(1046.5, 'triangle', 0.50, 0.36, 0.35);
+    }
+
+    function startBgmLoop() {
+      if (bgmInterval) return;
+      // Energetic Quizizz/Kahoot style groovy loop
+      const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+                      523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
+      const bass =   [130.81, 0,      196.00, 0,      174.61, 0,      196.00, 0,
+                      130.81, 0,      164.81, 0,      196.00, 0,      246.94, 0];
+
+      bgmInterval = setInterval(() => {
+        if (!bgmEnabled || !currentUserRole) return;
+        const ctx = getAudioCtx();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const idx = bgmStep % melody.length;
+        const mFreq = melody[idx];
+        const bFreq = bass[idx];
+
+        if (mFreq > 0) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(mFreq, ctx.currentTime);
+          gain.gain.setValueAtTime(0.05, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.19);
+        }
+        if (bFreq > 0) {
+          const oscB = ctx.createOscillator();
+          const gainB = ctx.createGain();
+          oscB.type = 'sine';
+          oscB.frequency.setValueAtTime(bFreq, ctx.currentTime);
+          gainB.gain.setValueAtTime(0.075, ctx.currentTime);
+          gainB.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.21);
+          oscB.connect(gainB);
+          gainB.connect(ctx.destination);
+          oscB.start();
+          oscB.stop(ctx.currentTime + 0.22);
+        }
+        bgmStep++;
+      }, 235);
+    }
+
+    function toggleBgmMusic() {
+      bgmEnabled = !bgmEnabled;
+      getAudioCtx();
+      const btn = document.getElementById('btn-bgm-toggle');
+      btn.innerHTML = bgmEnabled
+        ? '<i data-lucide="music" class="w-4 h-4"></i><span class="hidden md:inline">Nhạc Game: Bật</span>'
+        : '<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i><span class="hidden md:inline text-slate-500">Nhạc Game: Tắt</span>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      btn.innerHTML = soundEnabled
+        ? '<i data-lucide="volume-2" class="w-4 h-4"></i><span class="hidden md:inline">Âm thanh: Bật</span>'
+        : '<i data-lucide="volume-x" class="w-4 h-4 text-slate-500"></i><span class="hidden md:inline text-slate-500">Âm thanh: Tắt</span>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== INITIALIZATION & FIREBASE SYNC ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      initFirebaseIfConfigured();
+      startBgmLoop();
+      if (window.lucide) lucide.createIcons();
+      setInterval(() => { if (currentUserRole) updateCountdownUI(); }, 100);
+    });
+
+    function pushStateUpdate(newState) {
+      matchState = newState;
+      if (fbDb) { fbDb.ref(DB_ROOT_PATH).set(matchState); }
+      else { renderAllUI(); }
+    }
+
+    function initFirebaseIfConfigured() {
+      const savedUrl = (localStorage.getItem('lc_firebase_url_custom') || '').trim();
+      const fbUrl = savedUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById('input-firebase-url').value = fbUrl;
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+
+      try {
+        if (!firebase.apps.length) firebase.initializeApp({ databaseURL: fbUrl });
+        fbDb = firebase.database();
+
+        fbDb.ref('.info/serverTimeOffset').on('value', (s) => { serverTimeOffset = s.val() || 0; });
+        fbDb.ref('.info/connected').on('value', (s) => {
+          if (s.val() === true) { dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400'; text.innerText = 'Online • Đã kết nối Firebase'; }
+          else { dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse'; text.innerText = 'Đang đồng bộ...'; }
+        });
+
+        fbDb.ref(DB_ROOT_PATH).on('value', (snap) => {
+          const val = snap.val();
+          if (val && val.boards) {
+            matchState = val;
+            ['TH', 'THCS', 'THPT'].forEach(lvl => {
+              if (matchState.boards[lvl] && !Array.isArray(matchState.boards[lvl].questions)) {
+                matchState.boards[lvl].questions = Object.values(matchState.boards[lvl].questions || {});
+              }
+            });
+            renderAllUI();
+          } else {
+            fbDb.ref(DB_ROOT_PATH).set(matchState);
+          }
+        });
+      } catch (e) {
+        fbDb = null;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        text.innerText = 'Chế độ Offline (Local)';
+      }
+    }
+
+    // ==================== LOGIN / ROLE ROUTING ====================
+    function quickDemoLogin(role) { getAudioCtx(); enterArenaAs(role); }
+    function handleLogin() {
+      getAudioCtx();
+      const role = document.getElementById('login-role-select').value;
+      const pin = document.getElementById('login-password-input').value.trim();
+      if (pin !== ROLE_PINS[role]) { alert('Sai mã PIN phân quyền! Vui lòng kiểm tra lại.'); return; }
+      enterArenaAs(role);
+    }
+
+    function enterArenaAs(role) {
+      currentUserRole = role;
+      currentTeamQuestionIdx = 0;
+      podiumShownForFinish = false;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('arena-screen').classList.remove('hidden');
+      if (role === 'PROJECTOR') document.body.classList.add('stage-16x9');
+
+      const isTeam = role.startsWith('TEAM_');
+      const roleLabel = role === 'ADMIN' ? 'MC / Ban Tổ Chức'
+        : (role === 'PROJECTOR' ? 'Màn Hình Chiếu LED' : `Máy Thi ${role.replace('TEAM_', 'Đội ')}`);
+
+      document.getElementById('user-role-badge').classList.remove('hidden');
+      document.getElementById('user-role-badge').classList.add('flex');
+      document.getElementById('current-role-label').innerText = roleLabel;
+
+      document.getElementById('admin-control-panel').classList.toggle('hidden', role !== 'ADMIN');
+
+      const quizCol = document.getElementById('team-quiz-column');
+      const lbCol = document.getElementById('leaderboard-column');
+      if (isTeam) {
+        quizCol.classList.remove('hidden');
+        lbCol.className = 'lg:col-span-5 glass-card rounded-3xl p-5 shadow-2xl space-y-4 sticky top-20';
+      } else {
+        quizCol.classList.add('hidden');
+        lbCol.className = 'lg:col-span-12 glass-card rounded-3xl p-5 md:p-6 shadow-2xl space-y-4';
+      }
+
+      const showLedControls = (role === 'ADMIN' || role === 'PROJECTOR');
+      const btnLed = document.getElementById('btn-led-theme');
+      const quickBar = document.getElementById('led-quick-bar');
+      btnLed.classList.toggle('hidden', !showLedControls);
+      btnLed.classList.toggle('flex', showLedControls);
+      quickBar.classList.toggle('hidden', !showLedControls);
+
+      renderAllUI();
+      updateCountdownUI();
+    }
+
+    function logout() {
+      currentUserRole = null;
+      document.body.classList.remove('stage-16x9');
+      document.getElementById('arena-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('user-role-badge').classList.add('hidden');
+    }
+
+    // ==================== ADMIN CONTROLS ====================
+    function adminSwitchLevel(newLevel) {
+      if (currentUserRole !== 'ADMIN') return;
+      podiumShownForFinish = false;
+      const nextState = JSON.parse(JSON.stringify(matchState));
+      nextState.currentLevel = newLevel;
+      pushStateUpdate(nextState);
+    }
+
+    function adminTriggerCountdownAndStart() {
+      if (currentUserRole !== 'ADMIN') return;
+      podiumShownForFinish = false;
+      const overlay = document.getElementById('countdown-321-overlay');
+      const numEl = document.getElementById('countdown-321-number');
+      overlay.classList.remove('hidden');
+
+      let count = 3;
+      numEl.innerText = count;
+      playTone(523.25, 'triangle', 0.25, 0, 0.35);
+
+      const stepTimer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.innerText = count;
+          playTone(523.25 + (3 - count) * 130, 'triangle', 0.25, 0, 0.35);
+        } else if (count === 0) {
+          numEl.innerText = 'GO!';
+          playTone(1046.5, 'sawtooth', 0.5, 0, 0.4);
+        } else {
+          clearInterval(stepTimer);
+          overlay.classList.add('hidden');
+
+          const nextState = JSON.parse(JSON.stringify(matchState));
+          const board = getCurrentBoard(nextState);
+          const now = getServerNow();
+          board.status = 'RUNNING';
+          board.startTime = now;
+          board.endTime = now + MATCH_DURATION_SEC * 1000;
+          pushStateUpdate(nextState);
+        }
+      }, 900);
+    }
+
+    function adminEndMatchNow() {
+      if (currentUserRole !== 'ADMIN') return;
+      const nextState = JSON.parse(JSON.stringify(matchState));
+      const board = getCurrentBoard(nextState);
+      const now = getServerNow();
+      board.status = 'FINISHED';
+      board.endTime = now;
+
+      Object.keys(board.teams).forEach(k => {
+        const t = board.teams[k];
+        if (!t.finished) {
+          t.finished = true;
+          t.elapsedMs = Math.min(MATCH_DURATION_SEC * 1000, Math.max(0, now - (board.startTime || now)));
+        }
+      });
+      playVictoryFanfare();
+      pushStateUpdate(nextState);
+    }
+
+    function adminResetCurrentLevel() {
+      const lvl = matchState.currentLevel || 'THPT';
+      if (!confirm(`Bạn có chắc chắn muốn Reset lượt thi bảng ${LEVEL_NAMES[lvl]}?`)) return;
+      podiumShownForFinish = false;
+      const nextState = JSON.parse(JSON.stringify(matchState));
+      const oldBoard = getCurrentBoard(nextState);
+      const fresh = createInitialWarmupState().boards[lvl];
+      fresh.questions = oldBoard.questions;
+      Object.keys(fresh.teams).forEach(k => {
+        if (oldBoard.teams[k]?.name) fresh.teams[k].name = oldBoard.teams[k].name;
+      });
+      nextState.boards[lvl] = fresh;
+      previousRankOrder = [];
+      pushStateUpdate(nextState);
+    }
+
+    // ==================== QUIZIZZ/KAHOOT PLAYER LOGIC (NO SPEED BONUS POINTS, FIXED 1.5 PTS/QUESTION) ====================
+    function teamSelectOption(optIdx) {
+      if (!currentUserRole || !currentUserRole.startsWith('TEAM_') || isFeedbackLock) return;
+      const lvl = matchState.currentLevel || 'THPT';
+      const board = getCurrentBoard(matchState);
+      if (board.status !== 'RUNNING') return;
+
+      const team = board.teams[currentUserRole];
+      if (!team || team.finished) return;
+
+      const qObj = board.questions[currentTeamQuestionIdx];
+      if (!qObj) return;
+
+      const isCorrect = Number(optIdx) === Number(qObj.correctIndex);
+      if (isCorrect) playCorrectChime();
+      else playWrongBuzz();
+
+      if (!team.answers) team.answers = {};
+      team.answers[String(currentTeamQuestionIdx)] = optIdx;
+
+      // Recalculate exact score: fixed 1.5 points per correct answer (NO early answer bonus!)
+      let correct = 0;
+      let answered = 0;
+      board.questions.forEach((q, idx) => {
+        const chosen = team.answers[String(idx)];
+        if (chosen !== undefined && chosen !== null) {
+          answered++;
+          if (Number(chosen) === Number(q.correctIndex)) correct++;
+        }
+      });
+
+      const now = getServerNow();
+      const elapsed = Math.min(MATCH_DURATION_SEC * 1000, Math.max(100, now - (board.startTime || now)));
+      team.correctCount = correct;
+      team.score = Number((correct * POINTS_PER_QUESTION).toFixed(1));
+      team.answeredCount = answered;
+      team.streak = isCorrect ? ((team.streak || 0) + 1) : 0;
+      team.elapsedMs = elapsed;
+
+      // Auto finish when all 20 questions are answered
+      const allDone = answered >= 20;
+      if (allDone) {
+        team.finished = true;
+      }
+
+      // Show instant Quizizz-style visual feedback before auto-advancing
+      isFeedbackLock = true;
+      showInstantFeedback(isCorrect, allDone);
+
+      if (fbDb) {
+        fbDb.ref(`${DB_ROOT_PATH}/boards/${lvl}/teams/${currentUserRole}`).update({
+          answers: team.answers,
+          correctCount: team.correctCount,
+          score: team.score,
+          answeredCount: team.answeredCount,
+          streak: team.streak,
+          elapsedMs: team.elapsedMs,
+          finished: team.finished
+        });
+      }
+
+      setTimeout(() => {
+        isFeedbackLock = false;
+        document.getElementById('instant-feedback-overlay').classList.add('hidden');
+        if (!allDone) {
+          // Find next unanswered question or move +1
+          const nextUnanswered = board.questions.findIndex((_, i) => i > currentTeamQuestionIdx && team.answers[String(i)] === undefined);
+          if (nextUnanswered !== -1) currentTeamQuestionIdx = nextUnanswered;
+          else if (currentTeamQuestionIdx < 19) currentTeamQuestionIdx++;
+        }
+        renderAllUI();
+      }, 750);
+    }
+
+    function showInstantFeedback(isCorrect, allDone) {
+      const overlay = document.getElementById('instant-feedback-overlay');
+      const card = document.getElementById('feedback-card');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const pts = document.getElementById('feedback-points');
+      const sub = document.getElementById('feedback-sub');
+
+      overlay.classList.remove('hidden');
+      if (isCorrect) {
+        card.className = 'feedback-pop rounded-3xl p-7 max-w-sm w-full shadow-2xl border-2 border-emerald-300 bg-emerald-600 text-white space-y-2';
+        icon.innerText = '🎉';
+        title.innerText = 'CHÍNH XÁC!';
+        pts.innerText = '+1,5 ĐIỂM';
+      } else {
+        card.className = 'feedback-pop rounded-3xl p-7 max-w-sm w-full shadow-2xl border-2 border-rose-300 bg-rose-600 text-white space-y-2';
+        icon.innerText = '⚡';
+        title.innerText = 'CHƯA CHÍNH XÁC!';
+        pts.innerText = '0 ĐIỂM (KHÔNG TRỪ ĐIỂM)';
+      }
+      sub.innerText = allDone ? 'Đang tổng kết kết quả 20 câu...' : 'Chuyển sang câu tiếp theo...';
+    }
+
+    function teamNavigateQuestion(delta) {
+      if (isFeedbackLock) return;
+      const next = currentTeamQuestionIdx + delta;
+      if (next >= 0 && next < 20) {
+        currentTeamQuestionIdx = next;
+        renderAllUI();
+      }
+    }
+
+    function teamJumpToQuestion(idx) {
+      if (isFeedbackLock) return;
+      currentTeamQuestionIdx = idx;
+      renderAllUI();
+    }
+
+    function teamSubmitFinalQuiz() {
+      if (!currentUserRole || !currentUserRole.startsWith('TEAM_')) return;
+      const lvl = matchState.currentLevel || 'THPT';
+      const board = getCurrentBoard(matchState);
+      const team = board.teams[currentUserRole];
+      if (!team || team.finished) return;
+
+      const unanswered = 20 - (team.answeredCount || 0);
+      if (!confirm(unanswered > 0 ? `Còn ${unanswered} câu chưa chọn. Xác nhận nộp bài ngay?` : 'Xác nhận nộp bài và chốt thời gian?')) return;
+
+      const now = getServerNow();
+      const finalElapsed = Math.min(MATCH_DURATION_SEC * 1000, Math.max(100, now - (board.startTime || now)));
+      team.finished = true;
+      team.elapsedMs = finalElapsed;
+      playVictoryFanfare();
+
+      if (fbDb) {
+        fbDb.ref(`${DB_ROOT_PATH}/boards/${lvl}/teams/${currentUserRole}`).update({
+          finished: true,
+          elapsedMs: finalElapsed
+        });
+      } else {
+        renderAllUI();
+      }
+    }
+
+    // ==================== RANKING COMPUTATION (SCORE FIRST, THEN FASTEST TIME FOR TIES) ====================
+    function getSortedTeamsRank(board) {
+      const arr = Object.entries(board.teams).map(([key, t], origIdx) => ({
+        key,
+        origIdx,
+        name: t.name || key,
+        score: Number(t.score) || 0,
+        correctCount: Number(t.correctCount) || 0,
+        answeredCount: Number(t.answeredCount) || 0,
+        streak: Number(t.streak) || 0,
+        elapsedMs: Number(t.elapsedMs) || 0,
+        finished: Boolean(t.finished)
+      }));
+
+      // 1. Sort by exact score (correctCount * 1.5) descending
+      // 2. If two teams have the EXACT SAME number of correct answers (same score > 0), sort by elapsedMs ascending (faster team ranks higher)
+      arr.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (a.score > 0 && b.score > 0) {
+          const tA = a.elapsedMs > 0 ? a.elapsedMs : Number.MAX_SAFE_INTEGER;
+          const tB = b.elapsedMs > 0 ? b.elapsedMs : Number.MAX_SAFE_INTEGER;
+          if (tA !== tB) return tA - tB;
+        }
+        return a.origIdx - b.origIdx;
+      });
+
+      return arr;
+    }
+
+    // ==================== UI & LIVE LEADERBOARD RENDERING ====================
+    function renderAllUI() {
+      if (!currentUserRole) return;
+
+      const lvl = matchState.currentLevel || 'THPT';
+      const lvlLabel = LEVEL_NAMES[lvl] || lvl;
+      const board = getCurrentBoard(matchState);
+
+      document.getElementById('stage-level-tag').innerText = `CẤP ${lvlLabel.toUpperCase()}`;
+
+      if (currentUserRole === 'ADMIN') {
+        ['TH', 'THCS', 'THPT'].forEach(code => {
+          const b = document.getElementById(`btn-lvl-${code}`);
+          if (code === lvl) b.className = 'px-3 py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 shadow transition';
+          else b.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition';
+        });
+        document.getElementById('btn-manage-bank-label').innerText = `Quản Lý 20 Câu Cấp ${lvlLabel}`;
+      }
+
+      const statusBadge = document.getElementById('stage-status-badge');
+      if (board.status === 'RUNNING') {
+        statusBadge.className = 'px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs uppercase tracking-wider animate-pulse';
+        statusBadge.innerText = 'LIVE • ĐANG THI ĐẤU (10 PHÚT)';
+      } else if (board.status === 'FINISHED') {
+        statusBadge.className = 'px-3 py-1 rounded-lg bg-rose-600 text-white font-black text-xs uppercase tracking-wider';
+        statusBadge.innerText = 'FINISHED • ĐÃ KẾT THÚC LƯỢT THI';
+      } else {
+        statusBadge.className = 'px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider';
+        statusBadge.innerText = 'READY • CHỜ HIỆU LỆNH XUẤT PHÁT';
+      }
+
+      // Render Team Player Screen
+      if (currentUserRole.startsWith('TEAM_')) {
+        const myTeam = board.teams[currentUserRole] || { name: currentUserRole, answers: {}, score: 0, correctCount: 0, answeredCount: 0, streak: 0, finished: false, elapsedMs: 0 };
+        document.getElementById('team-welcome-name').innerText = myTeam.name;
+        document.getElementById('team-quiz-badge').innerText = myTeam.name;
+
+        const waitBox = document.getElementById('team-waiting-box');
+        const activeBox = document.getElementById('team-active-quiz-box');
+        const finBox = document.getElementById('team-finished-box');
+
+        if (board.status === 'IDLE') {
+          waitBox.classList.remove('hidden');
+          activeBox.classList.add('hidden');
+          finBox.classList.add('hidden');
+        } else if (myTeam.finished || board.status === 'FINISHED') {
+          waitBox.classList.add('hidden');
+          activeBox.classList.add('hidden');
+          finBox.classList.remove('hidden');
+          document.getElementById('fin-correct-count').innerText = `${myTeam.correctCount || 0} / 20`;
+          document.getElementById('fin-total-score').innerText = `${(Number(myTeam.score) || 0).toFixed(1)} đ`;
+          document.getElementById('fin-time-taken').innerText = formatDurationMs(myTeam.elapsedMs || 0);
+        } else {
+          waitBox.classList.add('hidden');
+          activeBox.classList.remove('hidden');
+          finBox.classList.add('hidden');
+
+          document.getElementById('team-live-score-hud').innerText = `${(Number(myTeam.score) || 0).toFixed(1)} đ`;
+          const streakPill = document.getElementById('team-streak-pill');
+          if ((myTeam.streak || 0) >= 2) {
+            streakPill.classList.remove('hidden');
+            streakPill.innerText = `🔥 Chuỗi đúng: ${myTeam.streak}`;
+          } else {
+            streakPill.classList.add('hidden');
+          }
+
+          // Question Navigator 1..20
+          const navDiv = document.getElementById('team-question-nav');
+          navDiv.innerHTML = '';
+          board.questions.forEach((q, idx) => {
+            const chosen = myTeam.answers ? myTeam.answers[String(idx)] : undefined;
+            const isAnswered = chosen !== undefined && chosen !== null;
+            const isCur = idx === currentTeamQuestionIdx;
+            const isRight = isAnswered && Number(chosen) === Number(q.correctIndex);
+
+            let cls = 'bg-slate-900 border border-slate-700 text-slate-400 hover:bg-slate-800';
+            if (isCur) cls = 'bg-amber-400 text-slate-950 ring-2 ring-white scale-105';
+            else if (isAnswered) cls = isRight ? 'bg-emerald-600 text-white' : 'bg-rose-600/80 text-white';
+
+            const btn = document.createElement('button');
+            btn.className = `py-1.5 rounded-lg text-xs font-black transition ${cls}`;
+            btn.innerText = String(idx + 1).padStart(2, '0');
+            btn.onclick = () => teamJumpToQuestion(idx);
+            navDiv.appendChild(btn);
+          });
+
+          // Current Question + 4 Kahoot Color Tiles
+          const curQ = board.questions[currentTeamQuestionIdx];
+          if (curQ) {
+            document.getElementById('q-current-number').innerText = `CÂU ${String(currentTeamQuestionIdx + 1).padStart(2, '0')} / 20`;
+            document.getElementById('q-current-text').innerText = curQ.question;
+
+            const optList = document.getElementById('q-options-list');
+            optList.innerHTML = '';
+            const shapes = ['▲', '◆', '●', '■'];
+            const letters = ['A', 'B', 'C', 'D'];
+            const alreadyChosen = myTeam.answers ? myTeam.answers[String(currentTeamQuestionIdx)] : undefined;
+            const locked = alreadyChosen !== undefined && alreadyChosen !== null;
+
+            curQ.options.forEach((optText, oIdx) => {
+              const isThisChosen = locked && Number(alreadyChosen) === oIdx;
+              const btn = document.createElement('button');
+              btn.disabled = locked;
+              btn.className = `quiz-tile tile-${oIdx} rounded-2xl p-4 md:p-5 text-left text-white flex items-center gap-3.5 shadow-lg ${
+                locked ? (isThisChosen ? 'ring-4 ring-amber-300 scale-[1.01]' : 'opacity-45 cursor-not-allowed') : 'cursor-pointer'
+              }`;
+              btn.onclick = () => teamSelectOption(oIdx);
+              btn.innerHTML = `
+                <span class="w-10 h-10 rounded-xl bg-black/25 font-black text-base flex items-center justify-center shrink-0">
+                  ${shapes[oIdx]}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <span class="text-[11px] font-black uppercase opacity-80 block">Đáp án ${letters[oIdx]}</span>
+                  <span class="text-base md:text-lg font-extrabold leading-snug block">${optText}</span>
+                </div>
+              `;
+              optList.appendChild(btn);
+            });
+
+            document.getElementById('btn-prev-q').disabled = currentTeamQuestionIdx === 0;
+            document.getElementById('btn-next-q').disabled = currentTeamQuestionIdx === 19;
+          }
+        }
+      }
+
+      // ==================== RENDER QUIZIZZ-STYLE LIVE RACE LEADERBOARD ====================
+      const lbList = document.getElementById('leaderboard-list');
+      lbList.innerHTML = '';
+      const teamsArr = getSortedTeamsRank(board);
+      const currentOrder = teamsArr.map(x => x.key);
+      const isWideMode = !currentUserRole.startsWith('TEAM_');
+
+      // Detect tie-breaker status (teams sharing exact same score > 0)
+      const scoreCounts = {};
+      teamsArr.forEach(t => {
+        if (t.score > 0) scoreCounts[t.score] = (scoreCounts[t.score] || 0) + 1;
+      });
+
+      teamsArr.forEach((item, rankIdx) => {
+        const prevIdx = previousRankOrder.indexOf(item.key);
+        const movedUp = (prevIdx !== -1 && rankIdx < prevIdx && item.score > 0);
+        const isMyTeam = item.key === currentUserRole;
+        const hasTieScore = item.score > 0 && (scoreCounts[item.score] || 0) > 1;
+        const progressPct = Math.round((item.answeredCount / 20) * 100);
+
+        const medalStyle = rankIdx === 0
+          ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 ring-2 ring-amber-200 shadow-lg'
+          : (rankIdx === 1
+            ? 'bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950'
+            : (rankIdx === 2
+              ? 'bg-gradient-to-br from-orange-400 to-amber-700 text-white'
+              : 'bg-slate-800 text-slate-300'));
+
+        const timeDisplay = item.elapsedMs > 0 ? formatDurationMs(item.elapsedMs) : '--:--.-';
+
+        const statusBadge = item.finished
+          ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black uppercase">✓ Hoàn thành</span>'
+          : (board.status === 'RUNNING'
+            ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-bold">Câu ${item.answeredCount}/20</span>`
+            : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-semibold">Sẵn sàng</span>');
+
+        lbList.innerHTML += `
+          <div class="rank-row ${movedUp ? 'rank-pop' : ''} p-3 md:p-3.5 rounded-2xl border space-y-2 ${
+            isMyTeam
+              ? 'bg-indigo-950/95 border-amber-400 shadow-lg'
+              : (rankIdx === 0 && item.score > 0 ? 'bg-gradient-to-r from-amber-950/55 via-purple-950/80 to-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
+          }">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-8 h-8 rounded-full ${medalStyle} font-black text-sm flex items-center justify-center shrink-0">
+                  ${rankIdx + 1}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm md:text-base font-extrabold text-white truncate">${item.name}</span>
+                    ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
+                    ${isWideMode ? statusBadge : ''}
+                    ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 mt-0.5">
+                    <span>Đúng: <strong class="text-emerald-300">${item.correctCount}/20 câu</strong></span>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> Thời gian TL: <strong class="mono text-xs">${timeDisplay}</strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                <span class="mono font-black text-xl md:text-2xl text-amber-300">${item.score.toFixed(1)}</span>
+                <span class="text-xs font-bold text-slate-400">/ 30đ</span>
+              </div>
+            </div>
+
+            <!-- Quizizz Live Race Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div class="race-track-fill h-full rounded-full ${
+                rankIdx === 0 ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500'
+                  : (rankIdx === 1 ? 'bg-gradient-to-r from-sky-400 to-indigo-500'
+                  : (rankIdx === 2 ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 'bg-fuchsia-500/80'))
+              }" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      previousRankOrder = currentOrder;
+
+      // Show Podium Modal on Projector/Admin when match finishes
+      if (board.status === 'FINISHED' && !podiumShownForFinish && (currentUserRole === 'PROJECTOR' || currentUserRole === 'ADMIN')) {
+        podiumShownForFinish = true;
+        showPodiumCelebration(teamsArr.slice(0, 3));
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showPodiumCelebration(top3) {
+      const container = document.getElementById('podium-cards');
+      container.innerHTML = '';
+      const badges = ['🥇 HẠNG NHẤT', '🥈 HẠNG NHÌ', '🥉 HẠNG BA'];
+      const borders = ['border-amber-400 bg-amber-950/50', 'border-slate-300 bg-slate-900/80', 'border-orange-400 bg-orange-950/40'];
+
+      top3.forEach((t, i) => {
+        if (!t) return;
+        container.innerHTML += `
+          <div class="p-4 rounded-2xl border-2 ${borders[i]} space-y-1.5">
+            <span class="text-xs font-black text-amber-300 block">${badges[i]}</span>
+            <p class="font-extrabold text-sm text-white line-clamp-2">${t.name}</p>
+            <p class="mono text-2xl font-black text-emerald-400">${t.score.toFixed(1)} đ</p>
+            <p class="text-[11px] text-slate-300">${t.correctCount}/20 câu • <span class="mono text-amber-300">${formatDurationMs(t.elapsedMs)}</span></p>
+          </div>
+        `;
+      });
+      document.getElementById('podium-modal').classList.remove('hidden');
+    }
+
+    // ==================== 10-MINUTE COUNTDOWN CLOCK ====================
+    function updateCountdownUI() {
+      const cdEl = document.getElementById('countdown-display');
+      const box = document.getElementById('timer-box-container');
+      const subEl = document.getElementById('timer-sub-label');
+      if (!cdEl) return;
+
+      const board = getCurrentBoard(matchState);
+      if (board.status === 'RUNNING' && Number(board.endTime) > 0) {
+        const remainMs = Number(board.endTime) - getServerNow();
+        if (remainMs <= 0) {
+          cdEl.innerText = '00:00';
+          cdEl.className = 'mono text-4xl md:text-5xl font-black text-rose-500';
+          box.className = 'flex items-center gap-4 bg-rose-950 px-5 py-3 rounded-2xl border-2 border-rose-500 shadow-inner';
+          subEl.innerText = 'ĐÃ HẾT 10 PHÚT!';
+          if (currentUserRole === 'ADMIN') adminEndMatchNow();
+        } else {
+          const sec = Math.ceil(remainMs / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          cdEl.innerText = `${mm}:${ss}`;
+
+          if (sec <= 30) {
+            cdEl.className = 'mono text-4xl md:text-5xl font-black text-rose-400 animate-pulse';
+            box.className = 'flex items-center gap-4 bg-rose-950/90 px-5 py-3 rounded-2xl border-2 border-rose-400 shadow-lg';
+            subEl.innerText = '⚠️ NƯỚC RÚT 30 GIÂY CUỐI!';
+          } else {
+            cdEl.className = 'mono text-4xl md:text-5xl font-black text-amber-400';
+            box.className = 'flex items-center gap-4 bg-slate-950 px-5 py-3 rounded-2xl border-2 border-amber-400/70 shadow-inner';
+            subEl.innerText = '20 câu • 1,5 điểm/câu';
+          }
+        }
+      } else {
+        cdEl.innerText = board.status === 'FINISHED' ? '00:00' : '10:00';
+        cdEl.className = `mono text-4xl md:text-5xl font-black ${board.status === 'FINISHED' ? 'text-rose-500' : 'text-amber-400'}`;
+        box.className = 'flex items-center gap-4 bg-slate-950 px-5 py-3 rounded-2xl border-2 border-slate-700 shadow-inner';
+        subEl.innerText = board.status === 'FINISHED' ? 'Đã khóa bảng điểm' : 'Tổng thời gian: 10:00';
+      }
+    }
+
+    // ==================== QUESTION BANK EDITOR ====================
+    function openQuestionBankModal() {
+      const lvl = matchState.currentLevel || 'THPT';
+      const board = getCurrentBoard(matchState);
+      document.getElementById('modal-bank-heading').innerHTML = `<i data-lucide="file-edit" class="w-5 h-5 text-amber-400"></i> Quản Lý Bộ 20 Câu Hỏi Trắc Nghiệm - Cấp ${LEVEL_NAMES[lvl]}`;
+      editingQuestionsBuffer = JSON.parse(JSON.stringify(board.questions || []));
+      if (editingQuestionsBuffer.length !== 20) editingQuestionsBuffer = createDefault20Questions(lvl);
+      currentEditingQIdx = 0;
+      renderQuestionEditor();
+      document.getElementById('question-bank-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeQuestionBankModal() { document.getElementById('question-bank-modal').classList.add('hidden'); }
+
+    function renderQuestionEditor() {
+      const tabs = document.getElementById('modal-q-tabs');
+      tabs.innerHTML = '';
+      editingQuestionsBuffer.forEach((q, idx) => {
+        const active = idx === currentEditingQIdx;
+        const btn = document.createElement('button');
+        btn.className = `py-1.5 rounded-lg text-xs font-black transition ${active ? 'bg-amber-500 text-slate-950 shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+        btn.innerText = `Câu ${String(idx + 1).padStart(2, '0')}`;
+        btn.onclick = () => { syncCurrentEditingQToBuffer(); currentEditingQIdx = idx; renderQuestionEditor(); };
+        tabs.appendChild(btn);
+      });
+
+      const cur = editingQuestionsBuffer[currentEditingQIdx];
+      if (!cur) return;
+      document.getElementById('edit-q-label').innerText = `Nội dung Câu ${String(currentEditingQIdx + 1).padStart(2, '0')} (1,5 điểm):`;
+      document.getElementById('edit-q-text').value = cur.question || '';
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`edit-q-opt-${i}`).value = cur.options?.[i] || '';
+      }
+      document.getElementById('edit-q-correct').value = String(cur.correctIndex ?? 0);
+    }
+
+    function syncCurrentEditingQToBuffer() {
+      const cur = editingQuestionsBuffer[currentEditingQIdx];
+      if (!cur) return;
+      cur.question = document.getElementById('edit-q-text').value.trim();
+      cur.options = [
+        document.getElementById('edit-q-opt-0').value.trim(),
+        document.getElementById('edit-q-opt-1').value.trim(),
+        document.getElementById('edit-q-opt-2').value.trim(),
+        document.getElementById('edit-q-opt-3').value.trim()
+      ];
+      cur.correctIndex = parseInt(document.getElementById('edit-q-correct').value, 10) || 0;
+    }
+
+    function resetDefault20QuestionsForCurrentLevel() {
+      const lvl = matchState.currentLevel || 'THPT';
+      if (!confirm(`Khôi phục lại bộ 20 câu hỏi mẫu của cấp ${LEVEL_NAMES[lvl]}?`)) return;
+      editingQuestionsBuffer = createDefault20Questions(lvl);
+      currentEditingQIdx = 0;
+      renderQuestionEditor();
+    }
+
+    function saveQuestionBankChanges() {
+      syncCurrentEditingQToBuffer();
+      const nextState = JSON.parse(JSON.stringify(matchState));
+      getCurrentBoard(nextState).questions = editingQuestionsBuffer;
+      pushStateUpdate(nextState);
+      closeQuestionBankModal();
+      alert(`Đã lưu & đồng bộ bộ 20 câu hỏi cho cấp ${LEVEL_NAMES[matchState.currentLevel]}!`);
+    }
+
+    // ==================== TEAMS MODAL & IMPORT/EXPORT ====================
+    function openTeamsOrderModal() {
+      const lvl = matchState.currentLevel || 'THPT';
+      const board = getCurrentBoard(matchState);
+      document.getElementById('teams-modal-title').innerHTML = `<i data-lucide="users" class="w-5 h-5 text-amber-400"></i> Danh Sách 10 Đội Thi Cấp ${LEVEL_NAMES[lvl]}`;
+      const box = document.getElementById('teams-order-inputs');
+      box.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const k = `TEAM_${i}`;
+        const name = board.teams[k]?.name || `Đội ${String(i).padStart(2, '0')}`;
+        box.innerHTML += `
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center gap-2">
+            <span class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 font-mono font-bold text-xs">Đội ${String(i).padStart(2, '0')}</span>
+            <input type="text" id="team-order-inp-${k}" value="${name.replace(/"/g, '&quot;')}" class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs font-bold text-white">
+          </div>
+        `;
+      }
+      document.getElementById('teams-order-modal').classList.remove('hidden');
+    }
+    function closeTeamsOrderModal() { document.getElementById('teams-order-modal').classList.add('hidden'); }
+    function saveTeamsOrder() {
+      const nextState = JSON.parse(JSON.stringify(matchState));
+      const board = getCurrentBoard(nextState);
+      for (let i = 1; i <= 10; i++) {
+        const k = `TEAM_${i}`;
+        const val = document.getElementById(`team-order-inp-${k}`).value.trim();
+        if (val) board.teams[k].name = val;
+      }
+      pushStateUpdate(nextState);
+      closeTeamsOrderModal();
+    }
+
+    function exportPart1JSON() {
+      const lvl = matchState.currentLevel || 'THPT';
+      const board = getCurrentBoard(matchState);
+      const data = { part: 'PART1', level: lvl, questions: board.questions };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bo-20-cau-phan1-${lvl}-laocai2026.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function deriveAesKeyForImport(password, salt) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, baseKey, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    }
+
+    function base64ToBufImport(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function importPart1File(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        let parsed = JSON.parse(text);
+
+        if (parsed.format === 'LAOCAI_ENGLISH_CONTEST_ENCRYPTED_V1') {
+          const pwd = prompt('File đề được mã hóa AES-256. Nhập mật khẩu của Trưởng ban ra đề để mở khóa:');
+          if (!pwd) return;
+          const salt = base64ToBufImport(parsed.salt);
+          const iv = base64ToBufImport(parsed.iv);
+          const cipher = base64ToBufImport(parsed.ciphertext);
+          const key = await deriveAesKeyForImport(pwd.trim(), salt);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+          parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+        }
+
+        if (!Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+          alert('File không chứa danh sách câu hỏi Phần 1 hợp lệ!');
+          return;
+        }
+
+        const nextState = JSON.parse(JSON.stringify(matchState));
+        const targetLvl = ['TH', 'THCS', 'THPT'].includes(parsed.level) ? parsed.level : (matchState.currentLevel || 'THPT');
+        nextState.currentLevel = targetLvl;
+        getCurrentBoard(nextState).questions = parsed.questions.slice(0, 20).map((q, idx) => ({
+          id: idx + 1,
+          question: q.question || '',
+          options: Array.isArray(q.options) ? q.options : ['', '', '', ''],
+          correctIndex: Number(q.correctIndex) || 0
+        }));
+        pushStateUpdate(nextState);
+        alert(`Đã nạp thành công bộ ${getCurrentBoard(nextState).questions.length} câu hỏi Phần 1 cho bảng ${LEVEL_NAMES[targetLvl]}!`);
+      } catch (e) {
+        alert('Không thể mở file đề! Vui lòng kiểm tra mật khẩu giải mã hoặc định dạng file.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function openFirebaseModal() { document.getElementById('firebase-modal').classList.remove('hidden'); }
+    function closeFirebaseModal() { document.getElementById('firebase-modal').classList.add('hidden'); }
+    function saveFirebaseConfig() {
+      const val = document.getElementById('input-firebase-url').value.trim();
+      if (val) localStorage.setItem('lc_firebase_url_custom', val);
+      initFirebaseIfConfigured();
+      closeFirebaseModal();
+    }
+    function resetDefaultFirebaseUrl() {
+      localStorage.removeItem('lc_firebase_url_custom');
+      document.getElementById('input-firebase-url').value = DEFAULT_FIREBASE_URL;
+      initFirebaseIfConfigured();
+      closeFirebaseModal();
+    }
+
+    function toggleStage16x9Mode() { document.body.classList.toggle('stage-16x9'); }
+    function openLedThemeModal() { document.getElementById('led-theme-modal').classList.remove('hidden'); }
+    function closeLedThemeModal() { document.getElementById('led-theme-modal').classList.add('hidden'); }
+    function applyLedPreset(name) {
+      const map = {
+        QUIZIZZ_PURPLE: { bg: '#160a2c', card: 'rgba(30, 16, 58, 0.90)' },
+        ROYAL_BLUE: { bg: '#091e3a', card: 'rgba(15, 39, 74, 0.90)' },
+        LAOCAI_FESTIVAL: { bg: '#450a0a', card: 'rgba(127, 29, 29, 0.88)' },
+        EMERALD_FANSIPAN: { bg: '#064e3b', card: 'rgba(6, 95, 70, 0.88)' }
+      };
+      const t = map[name] || map.QUIZIZZ_PURPLE;
+      document.documentElement.style.setProperty('--led-bg-color', t.bg);
+      document.documentElement.style.setProperty('--led-card-bg', t.card);
+    }
+  </script>
+</body>
+</html>
