@@ -12,11 +12,14 @@
   <style>
     :root {
       --led-bg-color: #160a2c;
+      --led-bg-image: none;
+      --led-overlay-opacity: 0.35;
       --led-bg-composite: radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.20) 0%, transparent 48%);
-      --led-card-bg: rgba(30, 16, 58, 0.90);
-      --led-inner-bg: rgba(18, 9, 38, 0.92);
+      --led-card-bg: rgba(30, 16, 58, 0.85);
+      --led-inner-bg: rgba(18, 9, 38, 0.88);
       --led-card-border: rgba(250, 204, 21, 0.42);
       --led-text-main: #ffffff;
+      --led-text-accent: #fbbf24;
     }
 
     body {
@@ -24,9 +27,10 @@
       background-color: var(--led-bg-color) !important;
       background-image: var(--led-bg-composite) !important;
       background-size: cover !important;
+      background-position: center !important;
       background-attachment: fixed !important;
       color: var(--led-text-main) !important;
-      transition: background-color 0.25s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .heading-font { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -46,14 +50,32 @@
 
     .glass-card {
       background: var(--led-card-bg) !important;
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(10px);
       border: 1.5px solid var(--led-card-border) !important;
       color: var(--led-text-main) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28) !important;
     }
 
     .led-surface-box {
       background: var(--led-inner-bg) !important;
       border-color: var(--led-card-border) !important;
+      color: var(--led-text-main) !important;
+    }
+
+    .led-accent-text {
+      color: var(--led-text-accent) !important;
+    }
+
+    #arena-screen .glass-card h1,
+    #arena-screen .glass-card h2,
+    #arena-screen .glass-card h3,
+    #arena-screen .glass-card p,
+    #arena-screen .led-surface-box p {
+      color: var(--led-text-main) !important;
+    }
+    #arena-screen .text-amber-400,
+    #arena-screen .text-amber-300 {
+      color: var(--led-text-accent) !important;
     }
 
     /* Kahoot / Quizizz 4-Color Tile Buttons */
@@ -98,46 +120,26 @@
     body.stage-mode #btn-db-config {
       display: none !important;
     }
-    /* Chế độ Màn LED 16:9 (Widescreen chuẩn - hiển thị trọn 10 đội) */
-    body.stage-16x9 header {
-      padding-top: 0.35rem !important;
-      padding-bottom: 0.35rem !important;
-    }
+    /* Chế độ Màn LED 16:9 (Widescreen chuẩn) */
     body.stage-16x9 #arena-screen {
       max-width: 1880px !important;
       width: 100% !important;
-      padding: 0.5rem 1.5rem !important;
-      gap: 0.6rem !important;
+      padding: 0.75rem 1.5rem !important;
     }
-    body.stage-16x9 #leaderboard-column {
-      padding: 0.75rem 1.15rem !important;
-    }
-    body.stage-16x9 #leaderboard-list > .rank-row {
-      padding: 0.35rem 0.85rem !important;
-      min-height: 2.65rem !important;
-      border-radius: 0.75rem !important;
-    }
-
     /* Chế độ Màn LED 16:8 (2:1 ngang rộng) */
     body.stage-16x8 header {
-      padding-top: 0.3rem !important;
-      padding-bottom: 0.3rem !important;
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.35rem !important;
     }
     body.stage-16x8 #arena-screen {
       max-width: 100% !important;
       width: 100% !important;
-      padding: 0.4rem 1.5rem !important;
-      gap: 0.5rem !important;
+      padding: 0.5rem 1.5rem !important;
+      gap: 0.6rem !important;
     }
-    body.stage-16x8 #leaderboard-column {
-      padding: 0.65rem 1.15rem !important;
+    body.stage-16x8 #leaderboard-list {
+      gap: 0.35rem !important;
     }
-    body.stage-16x8 #leaderboard-list > .rank-row {
-      padding: 0.28rem 0.8rem !important;
-      min-height: 2.35rem !important;
-      border-radius: 0.7rem !important;
-    }
-
     /* Chế độ Màn LED 16:7 (Ultra-Wide siêu ngang) */
     body.stage-16x7 header {
       padding-top: 0.25rem !important;
@@ -147,15 +149,10 @@
       max-width: 100% !important;
       width: 100% !important;
       padding: 0.35rem 1.75rem !important;
-      gap: 0.4rem !important;
+      gap: 0.45rem !important;
     }
-    body.stage-16x7 #leaderboard-column {
-      padding: 0.55rem 1.15rem !important;
-    }
-    body.stage-16x7 #leaderboard-list > .rank-row {
-      padding: 0.24rem 0.8rem !important;
-      min-height: 2.15rem !important;
-      border-radius: 0.65rem !important;
+    body.stage-16x7 #leaderboard-list {
+      gap: 0.25rem !important;
     }
   </style>
 </head>
@@ -517,7 +514,7 @@
           </span>
         </div>
 
-        <div id="leaderboard-list" class="flex flex-col gap-2"></div>
+        <div id="leaderboard-list" class="space-y-2.5"></div>
       </div>
     </div>
   </main>
@@ -636,35 +633,124 @@
     </div>
   </div>
 
-  <!-- LED THEME MODAL -->
-  <div id="led-theme-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+  <!-- MODAL STUDIO TÙY CHỈNH MÀU SẮC & HÌNH NỀN MÀN CHIẾU LED -->
+  <div id="led-theme-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8 text-slate-100">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
-          <i data-lucide="palette" class="w-5 h-5 text-amber-400"></i> Tùy Chỉnh Giao Diện Màn Chiếu LED
-        </h3>
+        <div>
+          <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+            <i data-lucide="palette" class="w-5 h-5 text-amber-400"></i> Studio Tùy Chỉnh Màu Sắc & Hình Nền Màn Chiếu LED
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Tự phối màu nền, độ trong suốt khung hộp, màu chữ hoặc tải ảnh backdrop sự kiện Lào Cai lên màn LED.</p>
+        </div>
         <button onclick="closeLedThemeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="applyLedPreset('QUIZIZZ_PURPLE')" class="p-3 rounded-xl bg-purple-900 hover:bg-purple-800 border border-fuchsia-400 text-left">
-          <span class="block text-xs font-black text-white">🟣 Tím Đấu Trường Quizizz</span>
-          <span class="text-[10px] text-fuchsia-200">Sôi động, chuẩn Game Show</span>
-        </button>
-        <button onclick="applyLedPreset('ROYAL_BLUE')" class="p-3 rounded-xl bg-blue-900 hover:bg-blue-800 border border-sky-400 text-left">
-          <span class="block text-xs font-black text-white">🌌 Xanh Hoàng Gia</span>
-          <span class="text-[10px] text-sky-200">Tương phản cao cho LED</span>
-        </button>
-        <button onclick="applyLedPreset('LAOCAI_FESTIVAL')" class="p-3 rounded-xl bg-rose-900 hover:bg-rose-800 border border-amber-400 text-left">
-          <span class="block text-xs font-black text-white">🏔️ Đỏ Thổ Cẩm Lào Cai</span>
-          <span class="text-[10px] text-amber-200">Trang trọng, rực rỡ</span>
-        </button>
-        <button onclick="applyLedPreset('EMERALD_FANSIPAN')" class="p-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-400 text-left">
-          <span class="block text-xs font-black text-white">🌲 Xanh Fansipan</span>
-          <span class="text-[10px] text-emerald-200">Dịu mắt, hiện đại</span>
-        </button>
+
+      <!-- 1. Bộ màu mẫu (Presets) chọn nhanh 1 chạm -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider">1. Chọn Nhanh Bảng Màu Mẫu (1 Chạm):</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="applyLedPreset('QUIZIZZ_PURPLE')" class="p-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 border border-fuchsia-400/60 text-left transition">
+            <span class="block text-xs font-black text-white">🟣 Tím Đấu Trường</span>
+            <span class="text-[10px] text-fuchsia-200">Sôi động, chuẩn Game Show</span>
+          </button>
+          <button onclick="applyLedPreset('ROYAL_BLUE')" class="p-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 border border-sky-400/50 text-left transition">
+            <span class="block text-xs font-black text-white">🌌 Xanh Hoàng Gia</span>
+            <span class="text-[10px] text-sky-200">Tương phản cao cho LED</span>
+          </button>
+          <button onclick="applyLedPreset('LAOCAI_FESTIVAL')" class="p-2.5 rounded-xl bg-gradient-to-br from-rose-800 to-amber-700 hover:opacity-95 border border-yellow-300/60 text-left transition">
+            <span class="block text-xs font-black text-white">🏔️ Lễ Hội Lào Cai</span>
+            <span class="text-[10px] text-amber-100">Đỏ thổ cẩm & Vàng kim</span>
+          </button>
+          <button onclick="applyLedPreset('EMERALD_FANSIPAN')" class="p-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 border border-emerald-400/50 text-left transition">
+            <span class="block text-xs font-black text-white">🌲 Xanh Fansipan</span>
+            <span class="text-[10px] text-emerald-200">Tươi sáng, dịu mắt</span>
+          </button>
+        </div>
       </div>
-      <div class="flex justify-end pt-2">
-        <button onclick="closeLedThemeModal()" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black">Đóng</button>
+
+      <!-- 2. Tự Mix Màu Chi Tiết & Độ Trong Suốt Khung -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider">2. Tự Mix Màu Chi Tiết & Độ Trong Suốt Khung:</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-950/90 p-3.5 rounded-xl border border-slate-800">
+          <div>
+            <span class="block text-[11px] text-slate-300 mb-1">Màu nền chính (Background):</span>
+            <div class="flex items-center gap-2">
+              <input type="color" id="led-pick-bg" oninput="previewLedCustomColors()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+              <span id="led-val-bg" class="mono text-[11px] text-slate-400">#160a2c</span>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] text-slate-300 mb-1">Màu nền khung hộp (Card):</span>
+            <div class="flex items-center gap-2">
+              <input type="color" id="led-pick-card" oninput="previewLedCustomColors()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+              <span id="led-val-card" class="mono text-[11px] text-slate-400">#1e103a</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] text-slate-300">Độ đục khung (%):</span>
+              <span id="led-val-card-alpha" class="mono text-[11px] text-amber-300">78%</span>
+            </div>
+            <input type="range" id="led-pick-card-alpha" min="20" max="100" value="78" oninput="previewLedCustomColors()" class="w-full accent-amber-400">
+          </div>
+
+          <div>
+            <span class="block text-[11px] text-slate-300 mb-1">Màu chữ nội dung (Text):</span>
+            <div class="flex items-center gap-2">
+              <input type="color" id="led-pick-text" oninput="previewLedCustomColors()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+              <span id="led-val-text" class="mono text-[11px] text-slate-400">#ffffff</span>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] text-slate-300 mb-1">Màu chữ nổi bật / Điểm nhấn:</span>
+            <div class="flex items-center gap-2">
+              <input type="color" id="led-pick-accent" oninput="previewLedCustomColors()" class="w-9 h-8 rounded cursor-pointer bg-transparent border-0">
+              <span id="led-val-accent" class="mono text-[11px] text-slate-400">#fbbf24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Đổi Hình Nền Backdrop & Độ Trong Suốt Hình Nền -->
+      <div class="space-y-2.5">
+        <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider">3. Đổi Hình Nền Backdrop & Độ Trong Suốt Hình Nền:</label>
+        <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="image" class="w-4 h-4"></i> Chọn Ảnh Từ Máy Tính (JPG/PNG)
+              <input type="file" accept="image/*" onchange="handleLedBgImageUpload(event)" class="hidden">
+            </label>
+            <button onclick="clearLedBgImage()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
+              Xóa ảnh nền
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 items-center">
+            <input type="text" id="led-bg-url-input" placeholder="Hoặc dán đường dẫn ảnh (https://...)" class="flex-1 w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+            <button onclick="applyLedBgUrl()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shrink-0">
+              Áp dụng link ảnh
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] text-slate-300 shrink-0">Độ phủ tối / trong suốt của hình nền:</span>
+            <input type="range" id="led-bg-overlay-range" min="0" max="85" value="35" oninput="previewLedCustomColors()" class="flex-1 accent-amber-400">
+            <span id="led-bg-overlay-val" class="mono text-xs text-amber-300 w-10">35%</span>
+          </div>
+          <p class="text-[10px] text-slate-400">* Kéo về <strong>0%</strong> để hiển thị rõ nét 100% ảnh nền gốc; tăng dần % để làm dịu ảnh nền và nổi bật chữ câu hỏi.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+        <button onclick="resetDefaultLedTheme()" class="text-xs text-rose-400 hover:underline font-semibold">Khôi phục mặc định ban đầu</button>
+        <div class="flex gap-2">
+          <button onclick="closeLedThemeModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
+          <button onclick="saveLedThemeSettings()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">LƯU GIAO DIỆN MÀN LED</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1490,51 +1576,47 @@
             ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-bold">Câu ${item.answeredCount}/20</span>`
             : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-semibold">Sẵn sàng</span>');
 
-        const fillGradient = rankIdx === 0
-          ? 'bg-gradient-to-r from-amber-500/45 via-orange-500/35 to-rose-500/35 border-r-2 border-amber-300'
-          : (rankIdx === 1
-            ? 'bg-gradient-to-r from-sky-500/40 via-blue-500/30 to-indigo-500/30 border-r-2 border-sky-300'
-            : (rankIdx === 2
-              ? 'bg-gradient-to-r from-emerald-500/40 via-teal-500/30 to-cyan-500/30 border-r-2 border-emerald-300'
-              : 'bg-gradient-to-r from-fuchsia-600/35 via-purple-600/25 to-indigo-600/25 border-r-2 border-fuchsia-400'));
-
         lbList.innerHTML += `
-          <div class="rank-row relative overflow-hidden ${movedUp ? 'rank-pop' : ''} px-3.5 py-2 md:py-2.5 rounded-2xl border transition ${
+          <div class="rank-row ${movedUp ? 'rank-pop' : ''} p-3 md:p-3.5 rounded-2xl border space-y-2 ${
             isMyTeam
               ? 'bg-indigo-950/95 border-amber-400 shadow-lg'
-              : (rankIdx === 0 && item.score > 0 ? 'bg-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
+              : (rankIdx === 0 && item.score > 0 ? 'bg-gradient-to-r from-amber-950/55 via-purple-950/80 to-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
           }">
-            <!-- Thanh tiến độ Full-Height làm nền cho cả khung đội thi -->
-            <div class="race-track-fill absolute inset-y-0 left-0 pointer-events-none ${fillGradient}" style="width: ${progressPct}%"></div>
-
-            <!-- Nội dung hàng đội thi gọn trên 1 dòng để hiển thị trọn vẹn 10 đội -->
-            <div class="relative z-10 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <span class="w-7 h-7 rounded-full ${medalStyle} font-black text-xs flex items-center justify-center shrink-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-8 h-8 rounded-full ${medalStyle} font-black text-sm flex items-center justify-center shrink-0">
                   ${rankIdx + 1}
                 </span>
-                <span class="text-sm md:text-base font-extrabold text-white truncate drop-shadow-sm">${item.name}</span>
-                <div class="hidden sm:flex items-center gap-1.5 shrink-0">
-                  ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/25 border border-amber-400/40 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
-                  ${isWideMode ? statusBadge : ''}
-                  ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm md:text-base font-extrabold text-white truncate">${item.name}</span>
+                    ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
+                    ${isWideMode ? statusBadge : ''}
+                    ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 mt-0.5">
+                    <span>Đúng: <strong class="text-emerald-300">${item.correctCount}/20 câu</strong></span>
+                    <span>•</span>
+                    <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
+                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> Thời gian TL: <strong class="mono text-xs">${timeDisplay}</strong>
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 md:gap-4 shrink-0">
-                <div class="flex items-center gap-2.5 text-xs bg-slate-950/65 px-2.5 py-1 rounded-lg border border-white/10">
-                  <span class="text-slate-200 font-semibold">Đúng: <strong class="text-emerald-300">${item.correctCount}/20</strong></span>
-                  <span class="text-slate-600">|</span>
-                  <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
-                    <i data-lucide="timer" class="w-3.5 h-3.5"></i> <strong class="mono">${timeDisplay}</strong>
-                  </span>
-                </div>
-
-                <div class="text-right min-w-[78px]">
-                  <span class="mono font-black text-lg md:text-2xl text-amber-300 drop-shadow">${item.score.toFixed(1)}</span>
-                  <span class="text-[11px] font-bold text-slate-300">/30đ</span>
-                </div>
+              <div class="text-right shrink-0">
+                <span class="mono font-black text-xl md:text-2xl text-amber-300">${item.score.toFixed(1)}</span>
+                <span class="text-xs font-bold text-slate-400">/ 30đ</span>
               </div>
+            </div>
+
+            <!-- Quizizz Live Race Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+              <div class="race-track-fill h-full rounded-full ${
+                rankIdx === 0 ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500'
+                  : (rankIdx === 1 ? 'bg-gradient-to-r from-sky-400 to-indigo-500'
+                  : (rankIdx === 2 ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 'bg-fuchsia-500/80'))
+              }" style="width: ${progressPct}%"></div>
             </div>
           </div>
         `;
@@ -1811,19 +1893,188 @@
     function toggleStage16x9Mode() {
       setStageAspectRatio(currentStageRatio === '16:9' ? 'OFF' : '16:9');
     }
-    function openLedThemeModal() { document.getElementById('led-theme-modal').classList.remove('hidden'); }
-    function closeLedThemeModal() { document.getElementById('led-theme-modal').classList.add('hidden'); }
-    function applyLedPreset(name) {
-      const map = {
-        QUIZIZZ_PURPLE: { bg: '#160a2c', card: 'rgba(30, 16, 58, 0.90)' },
-        ROYAL_BLUE: { bg: '#091e3a', card: 'rgba(15, 39, 74, 0.90)' },
-        LAOCAI_FESTIVAL: { bg: '#450a0a', card: 'rgba(127, 29, 29, 0.88)' },
-        EMERALD_FANSIPAN: { bg: '#064e3b', card: 'rgba(6, 95, 70, 0.88)' }
-      };
-      const t = map[name] || map.QUIZIZZ_PURPLE;
-      document.documentElement.style.setProperty('--led-bg-color', t.bg);
-      document.documentElement.style.setProperty('--led-card-bg', t.card);
+    // ==================== STUDIO TÙY CHỈNH MÀU SẮC & HÌNH NỀN MÀN CHIẾU LED ====================
+    const LED_THEME_PRESETS = {
+      QUIZIZZ_PURPLE: {
+        bgColor: '#160a2c',
+        cardColor: '#1e103a',
+        cardAlpha: 78,
+        textColor: '#ffffff',
+        accentColor: '#fbbf24',
+        bgImage: '',
+        overlayAlpha: 35
+      },
+      ROYAL_BLUE: {
+        bgColor: '#091e3a',
+        cardColor: '#0f274a',
+        cardAlpha: 78,
+        textColor: '#ffffff',
+        accentColor: '#fde047',
+        bgImage: '',
+        overlayAlpha: 30
+      },
+      LAOCAI_FESTIVAL: {
+        bgColor: '#450a0a',
+        cardColor: '#7f1d1d',
+        cardAlpha: 78,
+        textColor: '#fffbeb',
+        accentColor: '#fcd34d',
+        bgImage: '',
+        overlayAlpha: 35
+      },
+      EMERALD_FANSIPAN: {
+        bgColor: '#064e3b',
+        cardColor: '#065f46',
+        cardAlpha: 78,
+        textColor: '#ecfdf5',
+        accentColor: '#fde047',
+        bgImage: '',
+        overlayAlpha: 30
+      }
+    };
+
+    let currentLedTheme = JSON.parse(JSON.stringify(LED_THEME_PRESETS.QUIZIZZ_PURPLE));
+
+    function hexToRgba(hex, alphaPct) {
+      const clean = (hex || '#1e103a').replace('#', '');
+      const r = parseInt(clean.substring(0, 2), 16) || 30;
+      const g = parseInt(clean.substring(2, 4), 16) || 16;
+      const b = parseInt(clean.substring(4, 6), 16) || 58;
+      return `rgba(${r}, ${g}, ${b}, ${(alphaPct / 100).toFixed(2)})`;
     }
+
+    function shiftHexBrightness(hex, delta) {
+      const clean = (hex || '#1e103a').replace('#', '');
+      const clamp = (n) => Math.max(0, Math.min(255, n));
+      const r = clamp((parseInt(clean.substring(0, 2), 16) || 30) + delta);
+      const g = clamp((parseInt(clean.substring(2, 4), 16) || 16) + delta);
+      const b = clamp((parseInt(clean.substring(4, 6), 16) || 58) + delta);
+      return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyLedThemeToDOM(theme) {
+      const root = document.documentElement;
+      root.style.setProperty('--led-bg-color', theme.bgColor);
+      root.style.setProperty('--led-card-bg', hexToRgba(theme.cardColor, theme.cardAlpha));
+      const innerHex = shiftHexBrightness(theme.cardColor, -14);
+      root.style.setProperty('--led-inner-bg', hexToRgba(innerHex, Math.min(96, Number(theme.cardAlpha) + 8)));
+      root.style.setProperty('--led-card-border', hexToRgba(theme.accentColor, 45));
+      root.style.setProperty('--led-text-main', theme.textColor);
+      root.style.setProperty('--led-text-accent', theme.accentColor);
+
+      if (theme.bgImage) {
+        const op = (Number(theme.overlayAlpha) / 100).toFixed(2);
+        root.style.setProperty('--led-bg-composite', `linear-gradient(rgba(0, 0, 0, ${op}), rgba(0, 0, 0, ${op})), url("${theme.bgImage}")`);
+      } else {
+        root.style.setProperty('--led-bg-composite', `radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24) 0%, transparent 45%), radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.20) 0%, transparent 48%)`);
+      }
+    }
+
+    function syncLedModalInputs(theme) {
+      document.getElementById('led-pick-bg').value = theme.bgColor;
+      document.getElementById('led-val-bg').innerText = theme.bgColor;
+      document.getElementById('led-pick-card').value = theme.cardColor;
+      document.getElementById('led-val-card').innerText = theme.cardColor;
+      document.getElementById('led-pick-card-alpha').value = theme.cardAlpha;
+      document.getElementById('led-val-card-alpha').innerText = `${theme.cardAlpha}%`;
+      document.getElementById('led-pick-text').value = theme.textColor;
+      document.getElementById('led-val-text').innerText = theme.textColor;
+      document.getElementById('led-pick-accent').value = theme.accentColor;
+      document.getElementById('led-val-accent').innerText = theme.accentColor;
+      document.getElementById('led-bg-overlay-range').value = theme.overlayAlpha;
+      document.getElementById('led-bg-overlay-val').innerText = `${theme.overlayAlpha}%`;
+      if (theme.bgImage && theme.bgImage.startsWith('http')) {
+        document.getElementById('led-bg-url-input').value = theme.bgImage;
+      }
+    }
+
+    function openLedThemeModal() {
+      syncLedModalInputs(currentLedTheme);
+      document.getElementById('led-theme-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeLedThemeModal() {
+      document.getElementById('led-theme-modal').classList.add('hidden');
+    }
+
+    function applyLedPreset(name) {
+      const p = LED_THEME_PRESETS[name] || LED_THEME_PRESETS.QUIZIZZ_PURPLE;
+      const keepImg = currentLedTheme.bgImage;
+      currentLedTheme = JSON.parse(JSON.stringify(p));
+      if (keepImg) currentLedTheme.bgImage = keepImg;
+      syncLedModalInputs(currentLedTheme);
+      applyLedThemeToDOM(currentLedTheme);
+    }
+
+    function previewLedCustomColors() {
+      currentLedTheme.bgColor = document.getElementById('led-pick-bg').value;
+      currentLedTheme.cardColor = document.getElementById('led-pick-card').value;
+      currentLedTheme.cardAlpha = Number(document.getElementById('led-pick-card-alpha').value);
+      currentLedTheme.textColor = document.getElementById('led-pick-text').value;
+      currentLedTheme.accentColor = document.getElementById('led-pick-accent').value;
+      currentLedTheme.overlayAlpha = Number(document.getElementById('led-bg-overlay-range').value);
+
+      document.getElementById('led-val-bg').innerText = currentLedTheme.bgColor;
+      document.getElementById('led-val-card').innerText = currentLedTheme.cardColor;
+      document.getElementById('led-val-card-alpha').innerText = `${currentLedTheme.cardAlpha}%`;
+      document.getElementById('led-val-text').innerText = currentLedTheme.textColor;
+      document.getElementById('led-val-accent').innerText = currentLedTheme.accentColor;
+      document.getElementById('led-bg-overlay-val').innerText = `${currentLedTheme.overlayAlpha}%`;
+
+      applyLedThemeToDOM(currentLedTheme);
+    }
+
+    function handleLedBgImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentLedTheme.bgImage = e.target.result;
+        applyLedThemeToDOM(currentLedTheme);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyLedBgUrl() {
+      const url = document.getElementById('led-bg-url-input').value.trim();
+      currentLedTheme.bgImage = url;
+      applyLedThemeToDOM(currentLedTheme);
+    }
+
+    function clearLedBgImage() {
+      currentLedTheme.bgImage = '';
+      document.getElementById('led-bg-url-input').value = '';
+      applyLedThemeToDOM(currentLedTheme);
+    }
+
+    function saveLedThemeSettings() {
+      try {
+        localStorage.setItem('lc_r1_led_theme_v1', JSON.stringify(currentLedTheme));
+      } catch (e) {
+        const slimTheme = { ...currentLedTheme, bgImage: '' };
+        localStorage.setItem('lc_r1_led_theme_v1', JSON.stringify(slimTheme));
+      }
+      applyLedThemeToDOM(currentLedTheme);
+      closeLedThemeModal();
+    }
+
+    function resetDefaultLedTheme() {
+      localStorage.removeItem('lc_r1_led_theme_v1');
+      currentLedTheme = JSON.parse(JSON.stringify(LED_THEME_PRESETS.QUIZIZZ_PURPLE));
+      syncLedModalInputs(currentLedTheme);
+      applyLedThemeToDOM(currentLedTheme);
+    }
+
+    (function loadSavedLedTheme() {
+      try {
+        const saved = localStorage.getItem('lc_r1_led_theme_v1');
+        if (saved) {
+          currentLedTheme = { ...currentLedTheme, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+      applyLedThemeToDOM(currentLedTheme);
+    })();
   </script>
 </body>
 </html>
