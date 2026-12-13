@@ -98,26 +98,46 @@
     body.stage-mode #btn-db-config {
       display: none !important;
     }
-    /* Chế độ Màn LED 16:9 (Widescreen chuẩn) */
-    body.stage-16x9 #arena-screen {
-      max-width: 1880px !important;
-      width: 100% !important;
-      padding: 0.75rem 1.5rem !important;
-    }
-    /* Chế độ Màn LED 16:8 (2:1 ngang rộng) */
-    body.stage-16x8 header {
+    /* Chế độ Màn LED 16:9 (Widescreen chuẩn - hiển thị trọn 10 đội) */
+    body.stage-16x9 header {
       padding-top: 0.35rem !important;
       padding-bottom: 0.35rem !important;
     }
-    body.stage-16x8 #arena-screen {
-      max-width: 100% !important;
+    body.stage-16x9 #arena-screen {
+      max-width: 1880px !important;
       width: 100% !important;
       padding: 0.5rem 1.5rem !important;
       gap: 0.6rem !important;
     }
-    body.stage-16x8 #leaderboard-list {
-      gap: 0.35rem !important;
+    body.stage-16x9 #leaderboard-column {
+      padding: 0.75rem 1.15rem !important;
     }
+    body.stage-16x9 #leaderboard-list > .rank-row {
+      padding: 0.35rem 0.85rem !important;
+      min-height: 2.65rem !important;
+      border-radius: 0.75rem !important;
+    }
+
+    /* Chế độ Màn LED 16:8 (2:1 ngang rộng) */
+    body.stage-16x8 header {
+      padding-top: 0.3rem !important;
+      padding-bottom: 0.3rem !important;
+    }
+    body.stage-16x8 #arena-screen {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0.4rem 1.5rem !important;
+      gap: 0.5rem !important;
+    }
+    body.stage-16x8 #leaderboard-column {
+      padding: 0.65rem 1.15rem !important;
+    }
+    body.stage-16x8 #leaderboard-list > .rank-row {
+      padding: 0.28rem 0.8rem !important;
+      min-height: 2.35rem !important;
+      border-radius: 0.7rem !important;
+    }
+
     /* Chế độ Màn LED 16:7 (Ultra-Wide siêu ngang) */
     body.stage-16x7 header {
       padding-top: 0.25rem !important;
@@ -127,10 +147,15 @@
       max-width: 100% !important;
       width: 100% !important;
       padding: 0.35rem 1.75rem !important;
-      gap: 0.45rem !important;
+      gap: 0.4rem !important;
     }
-    body.stage-16x7 #leaderboard-list {
-      gap: 0.25rem !important;
+    body.stage-16x7 #leaderboard-column {
+      padding: 0.55rem 1.15rem !important;
+    }
+    body.stage-16x7 #leaderboard-list > .rank-row {
+      padding: 0.24rem 0.8rem !important;
+      min-height: 2.15rem !important;
+      border-radius: 0.65rem !important;
     }
   </style>
 </head>
@@ -492,7 +517,7 @@
           </span>
         </div>
 
-        <div id="leaderboard-list" class="space-y-2.5"></div>
+        <div id="leaderboard-list" class="flex flex-col gap-2"></div>
       </div>
     </div>
   </main>
@@ -1465,47 +1490,51 @@
             ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-bold">Câu ${item.answeredCount}/20</span>`
             : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-semibold">Sẵn sàng</span>');
 
+        const fillGradient = rankIdx === 0
+          ? 'bg-gradient-to-r from-amber-500/45 via-orange-500/35 to-rose-500/35 border-r-2 border-amber-300'
+          : (rankIdx === 1
+            ? 'bg-gradient-to-r from-sky-500/40 via-blue-500/30 to-indigo-500/30 border-r-2 border-sky-300'
+            : (rankIdx === 2
+              ? 'bg-gradient-to-r from-emerald-500/40 via-teal-500/30 to-cyan-500/30 border-r-2 border-emerald-300'
+              : 'bg-gradient-to-r from-fuchsia-600/35 via-purple-600/25 to-indigo-600/25 border-r-2 border-fuchsia-400'));
+
         lbList.innerHTML += `
-          <div class="rank-row ${movedUp ? 'rank-pop' : ''} p-3 md:p-3.5 rounded-2xl border space-y-2 ${
+          <div class="rank-row relative overflow-hidden ${movedUp ? 'rank-pop' : ''} px-3.5 py-2 md:py-2.5 rounded-2xl border transition ${
             isMyTeam
               ? 'bg-indigo-950/95 border-amber-400 shadow-lg'
-              : (rankIdx === 0 && item.score > 0 ? 'bg-gradient-to-r from-amber-950/55 via-purple-950/80 to-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
+              : (rankIdx === 0 && item.score > 0 ? 'bg-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
           }">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span class="w-8 h-8 rounded-full ${medalStyle} font-black text-sm flex items-center justify-center shrink-0">
+            <!-- Thanh tiến độ Full-Height làm nền cho cả khung đội thi -->
+            <div class="race-track-fill absolute inset-y-0 left-0 pointer-events-none ${fillGradient}" style="width: ${progressPct}%"></div>
+
+            <!-- Nội dung hàng đội thi gọn trên 1 dòng để hiển thị trọn vẹn 10 đội -->
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-7 h-7 rounded-full ${medalStyle} font-black text-xs flex items-center justify-center shrink-0">
                   ${rankIdx + 1}
                 </span>
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm md:text-base font-extrabold text-white truncate">${item.name}</span>
-                    ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
-                    ${isWideMode ? statusBadge : ''}
-                    ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 mt-0.5">
-                    <span>Đúng: <strong class="text-emerald-300">${item.correctCount}/20 câu</strong></span>
-                    <span>•</span>
-                    <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
-                      <i data-lucide="timer" class="w-3.5 h-3.5"></i> Thời gian TL: <strong class="mono text-xs">${timeDisplay}</strong>
-                    </span>
-                  </div>
+                <span class="text-sm md:text-base font-extrabold text-white truncate drop-shadow-sm">${item.name}</span>
+                <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+                  ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/25 border border-amber-400/40 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
+                  ${isWideMode ? statusBadge : ''}
+                  ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/20 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
                 </div>
               </div>
 
-              <div class="text-right shrink-0">
-                <span class="mono font-black text-xl md:text-2xl text-amber-300">${item.score.toFixed(1)}</span>
-                <span class="text-xs font-bold text-slate-400">/ 30đ</span>
-              </div>
-            </div>
+              <div class="flex items-center gap-3 md:gap-4 shrink-0">
+                <div class="flex items-center gap-2.5 text-xs bg-slate-950/65 px-2.5 py-1 rounded-lg border border-white/10">
+                  <span class="text-slate-200 font-semibold">Đúng: <strong class="text-emerald-300">${item.correctCount}/20</strong></span>
+                  <span class="text-slate-600">|</span>
+                  <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i> <strong class="mono">${timeDisplay}</strong>
+                  </span>
+                </div>
 
-            <!-- Quizizz Live Race Progress Bar -->
-            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-              <div class="race-track-fill h-full rounded-full ${
-                rankIdx === 0 ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500'
-                  : (rankIdx === 1 ? 'bg-gradient-to-r from-sky-400 to-indigo-500'
-                  : (rankIdx === 2 ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 'bg-fuchsia-500/80'))
-              }" style="width: ${progressPct}%"></div>
+                <div class="text-right min-w-[78px]">
+                  <span class="mono font-black text-lg md:text-2xl text-amber-300 drop-shadow">${item.score.toFixed(1)}</span>
+                  <span class="text-[11px] font-bold text-slate-300">/30đ</span>
+                </div>
+              </div>
             </div>
           </div>
         `;
