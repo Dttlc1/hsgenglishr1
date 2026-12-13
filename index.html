@@ -91,15 +91,46 @@
     }
     .feedback-pop { animation: feedbackPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-    body.stage-16x9 #sync-badge,
-    body.stage-16x9 #btn-db-config,
-    body.stage-16x9 #led-quick-bar {
+    body.stage-mode {
+      overflow-x: hidden;
+    }
+    body.stage-mode #sync-badge,
+    body.stage-mode #btn-db-config {
       display: none !important;
     }
+    /* Chế độ Màn LED 16:9 (Widescreen chuẩn) */
     body.stage-16x9 #arena-screen {
       max-width: 1880px !important;
       width: 100% !important;
       padding: 0.75rem 1.5rem !important;
+    }
+    /* Chế độ Màn LED 16:8 (2:1 ngang rộng) */
+    body.stage-16x8 header {
+      padding-top: 0.35rem !important;
+      padding-bottom: 0.35rem !important;
+    }
+    body.stage-16x8 #arena-screen {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0.5rem 1.5rem !important;
+      gap: 0.6rem !important;
+    }
+    body.stage-16x8 #leaderboard-list {
+      gap: 0.35rem !important;
+    }
+    /* Chế độ Màn LED 16:7 (Ultra-Wide siêu ngang) */
+    body.stage-16x7 header {
+      padding-top: 0.25rem !important;
+      padding-bottom: 0.25rem !important;
+    }
+    body.stage-16x7 #arena-screen {
+      max-width: 100% !important;
+      width: 100% !important;
+      padding: 0.35rem 1.75rem !important;
+      gap: 0.45rem !important;
+    }
+    body.stage-16x7 #leaderboard-list {
+      gap: 0.25rem !important;
     }
   </style>
 </head>
@@ -250,9 +281,13 @@
         <span>Trình chiếu Sân Khấu LED:</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="toggleStage16x9Mode()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black transition">
-          🖥️ Chế độ Sân Khấu 16:9
-        </button>
+        <div class="inline-flex items-center rounded-lg bg-slate-900 p-0.5 border border-slate-700 gap-1">
+          <span class="px-2 text-[11px] font-bold text-amber-300">🖥️ Tỷ lệ LED:</span>
+          <button onclick="setStageAspectRatio('16:9')" id="btn-ratio-16x9" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">16:9</button>
+          <button onclick="setStageAspectRatio('16:8')" id="btn-ratio-16x8" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">16:8</button>
+          <button onclick="setStageAspectRatio('16:7')" id="btn-ratio-16x7" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition">16:7</button>
+          <button onclick="setStageAspectRatio('OFF')" id="btn-ratio-off" class="px-2 py-1 rounded-md bg-emerald-600 text-white font-black transition">Mặc định</button>
+        </div>
         <button onclick="openLedThemeModal()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition">
           🎨 Đổi màu nền LED
         </button>
@@ -700,13 +735,51 @@
       }));
     }
 
+    const FINAL_TEAMS_DATA = {
+      TH: [
+        'Đội 01 - TH Nguyễn Trãi (Phường Yên Bái)',
+        'Đội 02 - TH Bắc Cường (Phường Cam Đường)',
+        'Đội 03 - TH Yên Bình (Xã Yên Bình)',
+        'Đội 04 - TH&THCS Yên Thịnh (Phường Văn Phú)',
+        'Đội 05 - TH Phố Lu (Xã Bảo Thắng)',
+        'Đội 06 - TH Nam Cường (Phường Cam Đường)',
+        'Đội 07 - TH Kim Đồng (Phường Lào Cai)',
+        'Đội 08 - TH và THCS Bản Vược (Xã Bát Xát)',
+        'Đội 09 - TH Võ Lao (Xã Võ Lao)',
+        'Đội 10 - TH Kim Đồng (Phường Yên Bái)'
+      ],
+      THCS: [
+        'Đội 01 - THCS Quang Trung (Phường Yên Bái)',
+        'Đội 02 - PTDTBT TH&THCS Mù Cang Chải (Xã Mù Cang Chải)',
+        'Đội 03 - THCS Lê Hồng Phong (Phường Yên Bái)',
+        'Đội 04 - PTDTNT THCS&THPT Bắc Hà (Bắc Hà)',
+        'Đội 05 - THCS Nghĩa Lộ (Phường Nghĩa Lộ)',
+        'Đội 06 - THCS Phố Lu (Xã Bảo Thắng)',
+        'Đội 07 - PTDTBT TH&THCS Tả Van (Xã Tả Van)',
+        'Đội 08 - THCS Kim Tân (Phường Lào Cai)',
+        'Đội 09 - THCS Lê Quý Đôn (Phường Lào Cai)',
+        'Đội 10 - THCS Mậu A 1 (Xã Mậu A)'
+      ],
+      THPT: [
+        'Đội 01 - THPT Chuyên Nguyễn Tất Thành (Phường Văn Phú)',
+        'Đội 02 - THPT Chuyên Lào Cai (Phường Cam Đường)',
+        'Đội 03 - PTDTNT THCS&THPT Sa Pa (Xã Sa Pa)',
+        'Đội 04 - THPT Lê Hồng Phong (Phường Lào Cai)',
+        'Đội 05 - THPT Cam Đường (Phường Cam Đường)',
+        'Đội 06 - THPT số 1 Sa Pa (Phường Sa Pa)',
+        'Đội 07 - THPT Nghĩa Lộ (Phường Nghĩa Lộ)',
+        'Đội 08 - THPT Thác Bà (Xã Thác Bà)',
+        'Đội 09 - THPT Lào Cai (Phường Lào Cai)',
+        'Đội 10 - THPT Nguyễn Huệ (Phường Yên Bái)'
+      ]
+    };
+
     function createTeamsForLevel(level) {
       const teams = {};
-      const prefix = level === 'TH' ? 'Tiểu học' : (level === 'THCS' ? 'THCS' : 'THPT');
-      const localities = ['TP Lào Cai', 'Sa Pa', 'Bắc Hà', 'Bảo Thắng', 'Bát Xát', 'Văn Bàn', 'Mường Khương', 'Si Ma Cai', 'Bảo Yên', 'Chuyên / DTNT'];
+      const list = FINAL_TEAMS_DATA[level] || FINAL_TEAMS_DATA.THPT;
       for (let i = 1; i <= 10; i++) {
         teams[`TEAM_${i}`] = {
-          name: `Đội ${String(i).padStart(2, '0')} - ${prefix} ${localities[i - 1]}`,
+          name: list[i - 1],
           answers: {},
           correctCount: 0,
           score: 0,
@@ -945,7 +1018,7 @@
       podiumShownForFinish = false;
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('arena-screen').classList.remove('hidden');
-      if (role === 'PROJECTOR') document.body.classList.add('stage-16x9');
+      if (role === 'PROJECTOR') setStageAspectRatio('16:9');
 
       const isTeam = role.startsWith('TEAM_');
       const roleLabel = role === 'ADMIN' ? 'MC / Ban Tổ Chức'
@@ -980,7 +1053,7 @@
 
     function logout() {
       currentUserRole = null;
-      document.body.classList.remove('stage-16x9');
+      setStageAspectRatio('OFF');
       document.getElementById('arena-screen').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       document.getElementById('user-role-badge').classList.add('hidden');
@@ -1690,7 +1763,25 @@
       closeFirebaseModal();
     }
 
-    function toggleStage16x9Mode() { document.body.classList.toggle('stage-16x9'); }
+    let currentStageRatio = 'OFF';
+    function setStageAspectRatio(ratio) {
+      currentStageRatio = ratio;
+      document.body.classList.remove('stage-mode', 'stage-16x9', 'stage-16x8', 'stage-16x7');
+      if (ratio !== 'OFF') {
+        document.body.classList.add('stage-mode', 'stage-' + ratio.replace(':', 'x'));
+      }
+      ['16x9', '16x8', '16x7', 'off'].forEach(k => {
+        const btn = document.getElementById('btn-ratio-' + k);
+        if (!btn) return;
+        const isActive = (ratio === 'OFF' && k === 'off') || (ratio.replace(':', 'x') === k);
+        btn.className = isActive
+          ? 'px-2.5 py-1 rounded-md bg-emerald-600 text-white font-black transition'
+          : 'px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition';
+      });
+    }
+    function toggleStage16x9Mode() {
+      setStageAspectRatio(currentStageRatio === '16:9' ? 'OFF' : '16:9');
+    }
     function openLedThemeModal() { document.getElementById('led-theme-modal').classList.remove('hidden'); }
     function closeLedThemeModal() { document.getElementById('led-theme-modal').classList.add('hidden'); }
     function applyLedPreset(name) {
