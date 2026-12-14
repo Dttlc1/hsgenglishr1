@@ -190,6 +190,10 @@
           <span class="hidden md:inline">Âm thanh: Bật</span>
         </button>
 
+        <button onclick="openChangeAdminPinModal()" id="btn-change-admin-pin" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 text-xs font-black items-center gap-1.5 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>Đổi MK BTC</span>
+        </button>
         <button onclick="openLedThemeModal()" id="btn-led-theme" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-amber-500 hover:from-pink-500 hover:to-amber-400 text-white text-xs font-black items-center gap-1.5 shadow-lg transition">
           <i data-lucide="palette" class="w-4 h-4"></i>
           <span>Giao Diện LED</span>
@@ -201,9 +205,7 @@
           <button onclick="logout()" class="ml-1 text-rose-400 hover:text-rose-300 underline text-[11px]">Thoát</button>
         </div>
 
-        <button id="btn-db-config" onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Cấu hình DB</span>
-        </button>
+        
       </div>
     </div>
   </header>
@@ -226,19 +228,13 @@
           </p>
 
           <div class="pt-2 space-y-2">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">Truy cập nhanh (Demo / Kiểm thử):</p>
-            <button onclick="quickDemoLogin('ADMIN')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>🎙️ Ban Tổ Chức / MC (Điều khiển &amp; Nạp 20 câu)</span>
-              <i data-lucide="arrow-right" class="w-4 h-4"></i>
-            </button>
-            <button onclick="quickDemoLogin('PROJECTOR')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-bold text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>📺 Màn Hình Chiếu LED (Đường đua Quizizz Live)</span>
-              <i data-lucide="monitor" class="w-4 h-4"></i>
-            </button>
-            <button onclick="quickDemoLogin('TEAM_1')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs text-left flex items-center justify-between shadow-lg transition">
-              <span>🎮 Máy Thi Đội 01 (Giao diện 4 ô màu Kahoot)</span>
-              <i data-lucide="play" class="w-4 h-4"></i>
-            </button>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">Cấu trúc phòng thi chính thức (13 Máy):</p>
+            <div class="p-3 rounded-xl bg-slate-950/65 border border-white/10 text-[11px] text-slate-200 space-y-1.5">
+              <p>• <strong>01 Máy BTC / MC:</strong> Toàn quyền quản lý đề, điều khiển &amp; đổi mật khẩu.</p>
+              <p>• <strong>01 Máy Kỹ Thuật Viên (KTV):</strong> Điều khiển tiến trình thi (không thấy đáp án).</p>
+              <p>• <strong>01 Máy Chiếu LED:</strong> Hiển thị đường đua Kahoot/Quizizz toàn màn hình.</p>
+              <p>• <strong>10 Máy Đội Thi (01 → 10):</strong> Thi trắc nghiệm đồng thời trên 10 máy.</p>
+            </div>
           </div>
         </div>
 
@@ -260,7 +256,8 @@
             <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Chọn Tài Khoản / Máy Thi:</label>
             <select id="login-role-select" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
               <optgroup label="BAN TỔ CHỨC &amp; MÀN HÌNH SÂN KHẤU">
-                <option value="ADMIN">Ban Tổ Chức / MC Điều Hành</option>
+                <option value="ADMIN">Ban Tổ Chức / MC Điều Hành (Toàn quyền)</option>
+                <option value="TECH">Kỹ Thuật Viên Sân Khấu (Điều khiển tiến trình)</option>
                 <option value="PROJECTOR">Màn Hình Chiếu LED Hội Trường (Live Race)</option>
               </optgroup>
               <optgroup label="10 MÁY THI CỦA CÁC ĐỘI (THI ĐỒNG THỜI)">
@@ -282,7 +279,7 @@
             <label class="block text-xs font-bold text-slate-300 mb-1.5">2. Mật Khẩu Phân Quyền (PIN):</label>
             <input type="password" id="login-password-input" placeholder="Nhập mã PIN..." onkeydown="if(event.key==='Enter') handleLogin()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-3 text-sm font-mono text-amber-300 focus:outline-none focus:border-amber-400">
             <div class="mt-2.5 p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-              <p>• MC / Admin: <code class="text-amber-300 font-bold">btc2026</code> &nbsp;|&nbsp; Màn hình LED: <code class="text-sky-300 font-bold">led2026</code></p>
+              <p>• BTC / MC: <code class="text-amber-300 font-bold">Mật khẩu BTC</code> &nbsp;|&nbsp; Kỹ thuật viên: <code class="text-cyan-300 font-bold">ktv2026</code> &nbsp;|&nbsp; LED: <code class="text-sky-300 font-bold">led2026</code></p>
               <p>• Đội 01 → 10: <code class="text-emerald-300 font-bold">doi01</code>, <code class="text-emerald-300 font-bold">doi02</code>, ..., <code class="text-emerald-300 font-bold">doi10</code></p>
             </div>
           </div>
@@ -330,7 +327,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div id="admin-only-bank-tools" class="flex flex-wrap items-center gap-2">
           <button onclick="openQuestionBankModal()" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-black flex items-center gap-1.5 shadow-md">
             <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> <span id="btn-manage-bank-label">Quản Lý 20 Câu Cấp THPT</span>
           </button>
@@ -610,29 +607,6 @@
     </div>
   </div>
 
-  <!-- FIREBASE MODAL -->
-  <div id="firebase-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-amber-400"></i> Kết Nối Firebase Realtime Database (Phần 1)
-        </h3>
-        <button onclick="closeFirebaseModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1">Firebase Database URL:</label>
-        <input type="text" id="input-firebase-url" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-emerald-300">
-      </div>
-      <div class="flex justify-between items-center pt-2">
-        <button onclick="resetDefaultFirebaseUrl()" class="text-xs text-amber-400 hover:underline">Khôi phục URL mặc định</button>
-        <div class="flex gap-2">
-          <button onclick="closeFirebaseModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Đóng</button>
-          <button onclick="saveFirebaseConfig()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">Lưu &amp; Kết Nối</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL STUDIO TÙY CHỈNH MÀU SẮC & HÌNH NỀN MÀN CHIẾU LED -->
   <div id="led-theme-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5 my-8 text-slate-100">
@@ -755,6 +729,39 @@
     </div>
   </div>
 
+  <!-- MODAL ĐỔI MẬT KHẨU BTC / MC -->
+  <div id="change-admin-pin-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-extrabold text-base text-white flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-amber-400"></i> Đổi Mật Khẩu Tài Khoản BTC / MC
+        </h3>
+        <button onclick="closeChangeAdminPinModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Mật khẩu mới sẽ được đồng bộ trực tiếp lên hệ thống để chỉ người được chỉ định mới có thể đăng nhập quyền <strong>BTC / MC</strong>.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Mật khẩu hiện tại:</label>
+          <input type="password" id="old-admin-pin-input" placeholder="Nhập mật khẩu BTC hiện tại..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-300 mb-1">Mật khẩu mới (tối thiểu 4 ký tự):</label>
+          <input type="password" id="new-admin-pin-input" placeholder="Nhập mật khẩu mới..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-emerald-300">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-300 mb-1">Xác nhận lại mật khẩu mới:</label>
+          <input type="password" id="confirm-admin-pin-input" placeholder="Nhập lại mật khẩu mới..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-emerald-300">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closeChangeAdminPinModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-xs font-semibold text-slate-300">Hủy</button>
+        <button onclick="saveNewAdminPin()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-lg">Lưu Mật Khẩu Mới</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_FIREBASE_URL = 'https://hsgenglish-a2c68-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DB_ROOT_PATH = 'warmup_laocai_2026_quizizz';
@@ -763,8 +770,11 @@
 
     const LEVEL_NAMES = { TH: 'Tiểu Học', THCS: 'THCS', THPT: 'THPT' };
 
+    const DEFAULT_ADMIN_PIN = 'btc2026';
     const ROLE_PINS = {
-      ADMIN: 'btc2026', PROJECTOR: 'led2026',
+      ADMIN: localStorage.getItem('lc_admin_custom_pin') || DEFAULT_ADMIN_PIN,
+      TECH: 'ktv2026',
+      PROJECTOR: 'led2026',
       TEAM_1: 'doi01', TEAM_2: 'doi02', TEAM_3: 'doi03', TEAM_4: 'doi04', TEAM_5: 'doi05',
       TEAM_6: 'doi06', TEAM_7: 'doi07', TEAM_8: 'doi08', TEAM_9: 'doi09', TEAM_10: 'doi10'
     };
@@ -848,40 +858,40 @@
 
     const FINAL_TEAMS_DATA = {
       TH: [
-        'Đội 01 - TH Nguyễn Trãi (Phường Yên Bái)',
-        'Đội 02 - TH Bắc Cường (Phường Cam Đường)',
-        'Đội 03 - TH Yên Bình (Xã Yên Bình)',
-        'Đội 04 - TH&THCS Yên Thịnh (Phường Văn Phú)',
-        'Đội 05 - TH Phố Lu (Xã Bảo Thắng)',
-        'Đội 06 - TH Nam Cường (Phường Cam Đường)',
-        'Đội 07 - TH Kim Đồng (Phường Lào Cai)',
-        'Đội 08 - TH và THCS Bản Vược (Xã Bát Xát)',
-        'Đội 09 - TH Võ Lao (Xã Võ Lao)',
-        'Đội 10 - TH Kim Đồng (Phường Yên Bái)'
+        'Đội 01 - Trường TH Bắc Cường',
+        'Đội 02 - Trường TH&THCS Yên Thịnh',
+        'Đội 03 - Trường TH Nguyễn Trãi',
+        'Đội 04 - Trường TH Nam Cường',
+        'Đội 05 - Trường TH Kim Đồng (Đội 05)',
+        'Đội 06 - Trường TH Phố Lu',
+        'Đội 07 - Trường TH Kim Đồng (Đội 07)',
+        'Đội 08 - Trường TH Võ Lao',
+        'Đội 09 - Trường TH Yên Bình',
+        'Đội 10 - Trường TH và THCS Bản Vược'
       ],
       THCS: [
-        'Đội 01 - THCS Quang Trung (Phường Yên Bái)',
-        'Đội 02 - PTDTBT TH&THCS Mù Cang Chải (Xã Mù Cang Chải)',
-        'Đội 03 - THCS Lê Hồng Phong (Phường Yên Bái)',
-        'Đội 04 - PTDTNT THCS&THPT Bắc Hà (Bắc Hà)',
-        'Đội 05 - THCS Nghĩa Lộ (Phường Nghĩa Lộ)',
-        'Đội 06 - THCS Phố Lu (Xã Bảo Thắng)',
-        'Đội 07 - PTDTBT TH&THCS Tả Van (Xã Tả Van)',
-        'Đội 08 - THCS Kim Tân (Phường Lào Cai)',
-        'Đội 09 - THCS Lê Quý Đôn (Phường Lào Cai)',
-        'Đội 10 - THCS Mậu A 1 (Xã Mậu A)'
+        'Đội 01 - Trường PTDTNT THCS&THPT Bắc Hà',
+        'Đội 02 - Trường PTDTBT TH&THCS Tả Van',
+        'Đội 03 - Trường THCS Kim Tân',
+        'Đội 04 - Trường THCS Phố Lu',
+        'Đội 05 - Trường THCS Lê Hồng Phong',
+        'Đội 06 - Trường THCS Nghĩa Lộ',
+        'Đội 07 - Trường PTDTBT TH&THCS Mù Cang Chải',
+        'Đội 08 - Trường THCS Quang Trung',
+        'Đội 09 - Trường THCS Mậu A 1',
+        'Đội 10 - Trường THCS Lê Quý Đôn'
       ],
       THPT: [
-        'Đội 01 - THPT Chuyên Nguyễn Tất Thành (Phường Văn Phú)',
-        'Đội 02 - THPT Chuyên Lào Cai (Phường Cam Đường)',
-        'Đội 03 - PTDTNT THCS&THPT Sa Pa (Xã Sa Pa)',
-        'Đội 04 - THPT Lê Hồng Phong (Phường Lào Cai)',
-        'Đội 05 - THPT Cam Đường (Phường Cam Đường)',
-        'Đội 06 - THPT số 1 Sa Pa (Phường Sa Pa)',
-        'Đội 07 - THPT Nghĩa Lộ (Phường Nghĩa Lộ)',
-        'Đội 08 - THPT Thác Bà (Xã Thác Bà)',
-        'Đội 09 - THPT Lào Cai (Phường Lào Cai)',
-        'Đội 10 - THPT Nguyễn Huệ (Phường Yên Bái)'
+        'Đội 01 - Trường THPT Chuyên Lào Cai',
+        'Đội 02 - Trường THPT Lào Cai',
+        'Đội 03 - Trường THPT Cam Đường',
+        'Đội 04 - Trường THPT số 1 Sa Pa',
+        'Đội 05 - Trường THPT Nguyễn Huệ',
+        'Đội 06 - Trường PTDTNT THCS&THPT Sa Pa',
+        'Đội 07 - Trường THPT Lê Hồng Phong',
+        'Đội 08 - Trường THPT Nghĩa Lộ',
+        'Đội 09 - Trường THPT Chuyên Nguyễn Tất Thành',
+        'Đội 10 - Trường THPT Thác Bà'
       ]
     };
 
@@ -1076,9 +1086,7 @@
     }
 
     function initFirebaseIfConfigured() {
-      const savedUrl = (localStorage.getItem('lc_firebase_url_custom') || '').trim();
-      const fbUrl = savedUrl || DEFAULT_FIREBASE_URL;
-      document.getElementById('input-firebase-url').value = fbUrl;
+      const fbUrl = DEFAULT_FIREBASE_URL;
       const dot = document.getElementById('sync-dot');
       const text = document.getElementById('sync-text');
 
@@ -1092,6 +1100,13 @@
           else { dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse'; text.innerText = 'Đang đồng bộ...'; }
         });
 
+        fbDb.ref('contest_global_security/adminPin').on('value', (pinSnap) => {
+          const remotePin = (pinSnap.val() || '').trim();
+          if (remotePin) {
+            ROLE_PINS.ADMIN = remotePin;
+            localStorage.setItem('lc_admin_custom_pin', remotePin);
+          }
+        });
         fbDb.ref(DB_ROOT_PATH).on('value', (snap) => {
           const val = snap.val();
           if (val && val.boards) {
@@ -1132,14 +1147,24 @@
       if (role === 'PROJECTOR') setStageAspectRatio('16:9');
 
       const isTeam = role.startsWith('TEAM_');
+      const isOperator = (role === 'ADMIN' || role === 'TECH');
       const roleLabel = role === 'ADMIN' ? 'MC / Ban Tổ Chức'
-        : (role === 'PROJECTOR' ? 'Màn Hình Chiếu LED' : `Máy Thi ${role.replace('TEAM_', 'Đội ')}`);
+        : (role === 'TECH' ? 'Kỹ Thuật Viên (KTV)'
+        : (role === 'PROJECTOR' ? 'Màn Hình Chiếu LED' : `Máy Thi ${role.replace('TEAM_', 'Đội ')}`));
 
       document.getElementById('user-role-badge').classList.remove('hidden');
       document.getElementById('user-role-badge').classList.add('flex');
       document.getElementById('current-role-label').innerText = roleLabel;
 
-      document.getElementById('admin-control-panel').classList.toggle('hidden', role !== 'ADMIN');
+      document.getElementById('admin-control-panel').classList.toggle('hidden', !isOperator);
+      const bankTools = document.getElementById('admin-only-bank-tools');
+      if (bankTools) bankTools.classList.toggle('hidden', role !== 'ADMIN');
+
+      const btnChangePin = document.getElementById('btn-change-admin-pin');
+      if (btnChangePin) {
+        btnChangePin.classList.toggle('hidden', role !== 'ADMIN');
+        btnChangePin.classList.toggle('flex', role === 'ADMIN');
+      }
 
       const quizCol = document.getElementById('team-quiz-column');
       const lbCol = document.getElementById('leaderboard-column');
@@ -1172,7 +1197,7 @@
 
     // ==================== ADMIN CONTROLS ====================
     function adminSwitchLevel(newLevel) {
-      if (currentUserRole !== 'ADMIN') return;
+      if (currentUserRole !== 'ADMIN' && currentUserRole !== 'TECH') return;
       podiumShownForFinish = false;
       const nextState = JSON.parse(JSON.stringify(matchState));
       nextState.currentLevel = newLevel;
@@ -1180,7 +1205,7 @@
     }
 
     function adminTriggerCountdownAndStart() {
-      if (currentUserRole !== 'ADMIN') return;
+      if (currentUserRole !== 'ADMIN' && currentUserRole !== 'TECH') return;
       podiumShownForFinish = false;
       const overlay = document.getElementById('countdown-321-overlay');
       const numEl = document.getElementById('countdown-321-number');
@@ -1214,7 +1239,7 @@
     }
 
     function adminEndMatchNow() {
-      if (currentUserRole !== 'ADMIN') return;
+      if (currentUserRole !== 'ADMIN' && currentUserRole !== 'TECH') return;
       const nextState = JSON.parse(JSON.stringify(matchState));
       const board = getCurrentBoard(nextState);
       const now = getServerNow();
@@ -1425,7 +1450,7 @@
 
       document.getElementById('stage-level-tag').innerText = `CẤP ${lvlLabel.toUpperCase()}`;
 
-      if (currentUserRole === 'ADMIN') {
+      if (currentUserRole === 'ADMIN' || currentUserRole === 'TECH') {
         ['TH', 'THCS', 'THPT'].forEach(code => {
           const b = document.getElementById(`btn-lvl-${code}`);
           if (code === lvl) b.className = 'px-3 py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 shadow transition';
@@ -1576,47 +1601,52 @@
             ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-[10px] font-bold">Câu ${item.answeredCount}/20</span>`
             : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-semibold">Sẵn sàng</span>');
 
+        const kahootFillGradient = rankIdx === 0
+          ? 'linear-gradient(90deg, rgba(245, 158, 11, 0.78) 0%, rgba(234, 88, 12, 0.82) 55%, rgba(225, 29, 72, 0.86) 100%)'
+          : (rankIdx === 1
+            ? 'linear-gradient(90deg, rgba(37, 99, 235, 0.78) 0%, rgba(79, 70, 229, 0.84) 100%)'
+            : (rankIdx === 2
+              ? 'linear-gradient(90deg, rgba(5, 150, 105, 0.78) 0%, rgba(13, 148, 136, 0.84) 100%)'
+              : 'linear-gradient(90deg, rgba(147, 51, 234, 0.68) 0%, rgba(219, 39, 119, 0.74) 100%)'));
+
         lbList.innerHTML += `
-          <div class="rank-row ${movedUp ? 'rank-pop' : ''} p-3 md:p-3.5 rounded-2xl border space-y-2 ${
+          <div class="rank-row ${movedUp ? 'rank-pop' : ''} relative overflow-hidden p-3.5 md:p-4 rounded-2xl border-2 transition-all ${
             isMyTeam
-              ? 'bg-indigo-950/95 border-amber-400 shadow-lg'
-              : (rankIdx === 0 && item.score > 0 ? 'bg-gradient-to-r from-amber-950/55 via-purple-950/80 to-slate-950/90 border-amber-400/80' : 'bg-slate-950/85 border-slate-800')
+              ? 'bg-slate-950/90 border-amber-400 shadow-lg'
+              : (rankIdx === 0 && item.score > 0 ? 'bg-slate-950/90 border-amber-400/90 shadow-lg' : 'bg-slate-950/85 border-slate-700/80')
           }">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span class="w-8 h-8 rounded-full ${medalStyle} font-black text-sm flex items-center justify-center shrink-0">
+            <!-- Full-Height Kahoot-Style Vibrant Progress Fill -->
+            <div class="race-track-fill absolute inset-y-0 left-0 pointer-events-none rounded-r-2xl" style="width: ${progressPct}%; background: ${kahootFillGradient};"></div>
+            ${progressPct > 0 && progressPct < 100 ? `<div class="race-track-fill absolute inset-y-0 w-1 bg-white/80 shadow-[0_0_12px_#fff] pointer-events-none" style="left: calc(${progressPct}% - 2px);"></div>` : ''}
+
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                <span class="w-9 h-9 rounded-full ${medalStyle} font-black text-base flex items-center justify-center shrink-0 shadow">
                   ${rankIdx + 1}
                 </span>
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-sm md:text-base font-extrabold text-white truncate">${item.name}</span>
-                    ${movedUp ? '<span class="text-[10px] font-black text-amber-300 bg-amber-500/20 px-1.5 py-0.5 rounded">▲ VƯỢT TOP</span>' : ''}
+                    <span class="text-base md:text-lg font-black text-white truncate drop-shadow">${item.name}</span>
+                    ${movedUp ? '<span class="text-[10px] font-black text-amber-200 bg-black/45 border border-amber-300/60 px-2 py-0.5 rounded-md">▲ VƯỢT TOP</span>' : ''}
                     ${isWideMode ? statusBadge : ''}
-                    ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-300 bg-cyan-500/15 border border-cyan-400/40 px-1.5 py-0.5 rounded">⚡ Xét thời gian</span>' : ''}
+                    ${hasTieScore ? '<span class="text-[10px] font-bold text-cyan-200 bg-black/40 border border-cyan-300/50 px-2 py-0.5 rounded-md">⚡ Xét thời gian</span>' : ''}
                   </div>
-                  <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300 mt-0.5">
-                    <span>Đúng: <strong class="text-emerald-300">${item.correctCount}/20 câu</strong></span>
-                    <span>•</span>
-                    <span class="inline-flex items-center gap-1 text-amber-300 font-bold">
+                  <div class="flex flex-wrap items-center gap-3 text-xs text-slate-100 mt-1 font-semibold drop-shadow-sm">
+                    <span>Đúng: <strong class="text-emerald-200 font-black">${item.correctCount}/20 câu</strong></span>
+                    <span class="opacity-60">•</span>
+                    <span class="inline-flex items-center gap-1 text-amber-200 font-bold">
                       <i data-lucide="timer" class="w-3.5 h-3.5"></i> Thời gian TL: <strong class="mono text-xs">${timeDisplay}</strong>
                     </span>
+                    <span class="opacity-60 hidden sm:inline">•</span>
+                    <span class="hidden sm:inline text-white/90 font-bold">Tiến độ: ${progressPct}%</span>
                   </div>
                 </div>
               </div>
 
-              <div class="text-right shrink-0">
-                <span class="mono font-black text-xl md:text-2xl text-amber-300">${item.score.toFixed(1)}</span>
-                <span class="text-xs font-bold text-slate-400">/ 30đ</span>
+              <div class="text-right shrink-0 bg-black/35 backdrop-blur-sm px-3.5 py-1.5 rounded-xl border border-white/15">
+                <span class="mono font-black text-2xl md:text-3xl text-amber-300 drop-shadow">${item.score.toFixed(1)}</span>
+                <span class="text-xs font-bold text-slate-200">/ 30đ</span>
               </div>
-            </div>
-
-            <!-- Quizizz Live Race Progress Bar -->
-            <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-              <div class="race-track-fill h-full rounded-full ${
-                rankIdx === 0 ? 'bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500'
-                  : (rankIdx === 1 ? 'bg-gradient-to-r from-sky-400 to-indigo-500'
-                  : (rankIdx === 2 ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 'bg-fuchsia-500/80'))
-              }" style="width: ${progressPct}%"></div>
             </div>
           </div>
         `;
@@ -1668,7 +1698,7 @@
           cdEl.className = 'mono text-4xl md:text-5xl font-black text-rose-500';
           box.className = 'flex items-center gap-4 bg-rose-950 px-5 py-3 rounded-2xl border-2 border-rose-500 shadow-inner';
           subEl.innerText = 'ĐÃ HẾT 10 PHÚT!';
-          if (currentUserRole === 'ADMIN') adminEndMatchNow();
+          if (currentUserRole === 'ADMIN' || currentUserRole === 'TECH') adminEndMatchNow();
         } else {
           const sec = Math.ceil(remainMs / 1000);
           const mm = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -1695,6 +1725,7 @@
 
     // ==================== QUESTION BANK EDITOR ====================
     function openQuestionBankModal() {
+      if (currentUserRole !== 'ADMIN') { alert('Chỉ tài khoản BTC/MC mới có quyền xem và quản lý bộ câu hỏi & đáp án!'); return; }
       const lvl = matchState.currentLevel || 'THPT';
       const board = getCurrentBoard(matchState);
       document.getElementById('modal-bank-heading').innerHTML = `<i data-lucide="file-edit" class="w-5 h-5 text-amber-400"></i> Quản Lý Bộ 20 Câu Hỏi Trắc Nghiệm - Cấp ${LEVEL_NAMES[lvl]}`;
@@ -2075,6 +2106,47 @@
       } catch (e) {}
       applyLedThemeToDOM(currentLedTheme);
     })();
+
+    // ==================== ĐỔI MẬT KHẨU TÀI KHOẢN BTC / MC ====================
+    function openChangeAdminPinModal() {
+      if (currentUserRole !== 'ADMIN') return;
+      document.getElementById('old-admin-pin-input').value = '';
+      document.getElementById('new-admin-pin-input').value = '';
+      document.getElementById('confirm-admin-pin-input').value = '';
+      document.getElementById('change-admin-pin-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeChangeAdminPinModal() {
+      document.getElementById('change-admin-pin-modal').classList.add('hidden');
+    }
+    function saveNewAdminPin() {
+      if (currentUserRole !== 'ADMIN') return;
+      const oldPin = document.getElementById('old-admin-pin-input').value.trim();
+      const newPin = document.getElementById('new-admin-pin-input').value.trim();
+      const confirmPin = document.getElementById('confirm-admin-pin-input').value.trim();
+
+      if (oldPin !== ROLE_PINS.ADMIN) {
+        alert('Mật khẩu hiện tại không chính xác!');
+        return;
+      }
+      if (newPin.length < 4) {
+        alert('Mật khẩu mới phải có ít nhất 4 ký tự!');
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert('Xác nhận mật khẩu mới chưa khớp!');
+        return;
+      }
+
+      ROLE_PINS.ADMIN = newPin;
+      localStorage.setItem('lc_admin_custom_pin', newPin);
+      if (fbDb) {
+        fbDb.ref('contest_global_security/adminPin').set(newPin);
+      }
+      closeChangeAdminPinModal();
+      alert('Đã cập nhật và đồng bộ mật khẩu mới cho tài khoản BTC / MC thành công!');
+    }
+
   </script>
 </body>
 </html>
